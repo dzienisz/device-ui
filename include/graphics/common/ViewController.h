@@ -1,6 +1,7 @@
 #pragma once
 
 #include "comms/IClientBase.h"
+#include "graphics/common/RemoteAdminSession.h"
 #include "util/AsyncMessageLog.h"
 #include "util/LogRotate.h"
 #include <time.h>
@@ -32,6 +33,8 @@ class ViewController
     virtual uint32_t requestLoRaConfig(uint32_t nodeId = 0);
     virtual uint32_t requestBluetoothConfig(uint32_t nodeId = 0);
     virtual uint32_t requestRingtone(uint32_t nodeId = 0);
+    virtual bool requestOwner(uint32_t nodeId = 0);
+    virtual bool requestDeviceMetadata(uint32_t nodeId = 0);
     // request WLAN/BT/MQTT connection status
     virtual bool requestDeviceConnectionStatus(void);
 
@@ -113,6 +116,7 @@ class ViewController
     LogRotate log;
     AsyncMessageLog messageLog;
     IClientBase *client;
+    RemoteAdminSession remoteAdminSession;
     uint32_t sendId;
     uint32_t myNodeNum;
     time_t lastrun1;

@@ -154,6 +154,8 @@ class MeshtasticView : public DeviceGUI
     virtual void removeNode(uint32_t nodeNum);
     virtual bool hasKnownNodeForPacket(uint32_t nodeNum) const;
 
+    virtual void handleRemoteAdminResponse(uint32_t from, const meshtastic_AdminMessage &admin) {}
+
     // local update methods
     virtual void updateLastHeard(uint32_t nodeNum);
     virtual void updateTime(uint32_t time) {}

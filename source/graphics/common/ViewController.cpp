@@ -196,6 +196,21 @@ uint32_t ViewController::requestRingtone(uint32_t nodeId)
                             nodeId ? nodeId : myNodeNum);
 }
 
+bool ViewController::requestOwner(uint32_t nodeId)
+{
+    return sendAdminMessage(meshtastic_AdminMessage{.which_payload_variant = meshtastic_AdminMessage_get_owner_request_tag,
+                                                    .get_owner_request = true},
+                            nodeId ? nodeId : myNodeNum);
+}
+
+bool ViewController::requestDeviceMetadata(uint32_t nodeId)
+{
+    return sendAdminMessage(
+        meshtastic_AdminMessage{.which_payload_variant = meshtastic_AdminMessage_get_device_metadata_request_tag,
+                                .get_device_metadata_request = true},
+        nodeId ? nodeId : myNodeNum);
+}
+
 /**
  * Request specific device config block
  */
@@ -467,6 +482,9 @@ bool ViewController::sendConfig(meshtastic_ModuleConfig_PaxcounterConfig &&paxCo
  */
 bool ViewController::sendAdminMessage(meshtastic_AdminMessage &config, uint32_t nodeId)
 {
+    if (nodeId != 0 && nodeId != myNodeNum) {
+        remoteAdminSession.attach(nodeId, config, static_cast<uint32_t>(millis()));
+    }
     meshtastic_Data_payload_t payload;
     payload.size = pb_encode_to_bytes(payload.bytes, DATA_PAYLOAD_LEN, &meshtastic_AdminMessage_msg, &config);
     return send(nodeId, meshtastic_PortNum_ADMIN_APP, payload, true);
@@ -478,6 +496,9 @@ bool ViewController::sendAdminMessage(meshtastic_AdminMessage &config, uint32_t 
  */
 bool ViewController::sendAdminMessage(meshtastic_AdminMessage &&config, uint32_t nodeId)
 {
+    if (nodeId != 0 && nodeId != myNodeNum) {
+        remoteAdminSession.attach(nodeId, config, static_cast<uint32_t>(millis()));
+    }
     meshtastic_Data_payload_t payload;
     payload.size = pb_encode_to_bytes(payload.bytes, DATA_PAYLOAD_LEN, &meshtastic_AdminMessage_msg, &config);
     return send(nodeId, meshtastic_PortNum_ADMIN_APP, payload, true);
@@ -1132,6 +1153,11 @@ bool ViewController::packetReceived(const meshtastic_MeshPacket &p)
     case meshtastic_PortNum_ADMIN_APP: {
         meshtastic_AdminMessage admin;
         if (pb_decode_from_bytes(p.decoded.payload.bytes, p.decoded.payload.size, &meshtastic_AdminMessage_msg, &admin)) {
+            if (p.from != 0 && p.from != myNodeNum) {
+                remoteAdminSession.update(p.from, admin, static_cast<uint32_t>(millis()));
+                view->handleRemoteAdminResponse(p.from, admin);
+                break;
+            }
             switch (admin.which_payload_variant) {
             case meshtastic_AdminMessage_get_device_connection_status_response_tag: {
                 meshtastic_DeviceConnectionStatus &status = admin.get_device_connection_status_response;
