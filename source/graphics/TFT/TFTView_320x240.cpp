@@ -378,7 +378,7 @@ TFTView_320x240::TFTView_320x240(const DisplayDriverConfig *cfg, DisplayDriver *
     : MeshtasticView(cfg, driver, new ViewController), screensInitialised(false), nodesFiltered(0), nodesChanged(true),
       processingFilter(false), packetLogEnabled(false), detectorRunning(false), cardDetected(false), formatSD(false),
       packetCounter(0), actTime(0), uptime(0), lastHeard(0), hasPosition(false), myLatitude(0), myLongitude(0), scans(0),
-      selectedHops(0), chooseNodeSignalScanner(false), chooseNodeTraceRoute(false), qr(nullptr), db{}
+      selectedHops(0), chooseNodeSignalScanner(false), chooseNodeTraceRoute(false), chooseNodeRemoteAdmin(false), qr(nullptr), db{}
 {
     if (cfg)
         navigationScrollbarMode = cfg->navigation().scrollbarMode;
@@ -812,7 +812,7 @@ void TFTView_320x240::setPanelInputContext(void)
     if (activePanel == objects.map_panel) {
         input_policy::InputContextState::instance().setFocusSemantic(input_policy::FocusSemantic::Map);
     } else if (activePanel == objects.settings_about_panel || activePanel == objects.tools_statistics_panel ||
-               activePanel == objects.tools_packet_log_panel) {
+               activePanel == objects.tools_packet_log_panel || activePanel == objects.remote_admin_panel) {
         input_policy::InputContextState::instance().setFocusSemantic(input_policy::FocusSemantic::Scrollable);
     } else if (activePanel == objects.settings_screen_lock_panel) {
         input_policy::InputContextState::instance().setFocusSemantic(input_policy::FocusSemantic::ButtonMatrix);
@@ -1694,6 +1694,7 @@ void TFTView_320x240::ui_events_init(void)
     lv_obj_add_event_cb(objects.tools_mesh_detector_button, ui_event_mesh_detector, LV_EVENT_CLICKED, 0);
     lv_obj_add_event_cb(objects.tools_signal_scanner_button, ui_event_signal_scanner, LV_EVENT_CLICKED, 0);
     lv_obj_add_event_cb(objects.tools_trace_route_button, ui_event_trace_route, LV_EVENT_CLICKED, 0);
+    lv_obj_add_event_cb(objects.tools_remote_admin_button, ui_event_remote_admin, LV_EVENT_CLICKED, 0);
     lv_obj_add_event_cb(objects.tools_neighbors_button, ui_event_node_details, LV_EVENT_CLICKED, 0);
     lv_obj_add_event_cb(objects.tools_statistics_button, ui_event_statistics, LV_EVENT_ALL, 0);
     lv_obj_add_event_cb(objects.tools_packet_log_button, ui_event_packet_log, LV_EVENT_ALL, 0);
@@ -1703,6 +1704,9 @@ void TFTView_320x240::ui_events_init(void)
     lv_obj_add_event_cb(objects.signal_scanner_start_button, ui_event_signal_scanner_start, LV_EVENT_ALL, 0);
     lv_obj_add_event_cb(objects.trace_route_to_button, ui_event_trace_route_to, LV_EVENT_CLICKED, 0);
     lv_obj_add_event_cb(objects.trace_route_start_button, ui_event_trace_route_start, LV_EVENT_CLICKED, 0);
+    lv_obj_add_event_cb(objects.remote_admin_to_button, ui_event_remote_admin_to, LV_EVENT_CLICKED, 0);
+    lv_obj_add_event_cb(objects.remote_admin_connect_button, ui_event_remote_admin_connect, LV_EVENT_CLICKED, 0);
+    lv_obj_add_event_cb(objects.remote_admin_reboot_button, ui_event_remote_admin_reboot, LV_EVENT_CLICKED, 0);
 
     // all quick chat buttons
     lv_obj_t *tabs = lv_tabview_get_content(objects.quick_chat_tab_view);
@@ -4515,6 +4519,108 @@ void TFTView_320x240::ui_event_trace_route_to(lv_event_t *e)
     }
 }
 
+void TFTView_320x240::ui_event_remote_admin(lv_event_t *e)
+{
+    THIS->updateRemoteAdminTarget();
+    THIS->ui_set_active(objects.settings_button, objects.remote_admin_panel, objects.top_remote_admin_panel);
+}
+
+void TFTView_320x240::ui_event_remote_admin_to(lv_event_t *e)
+{
+    THIS->resetRemoteAdminState();
+    THIS->chooseNodeRemoteAdmin = true;
+    THIS->ui_set_active(objects.nodes_button, objects.nodes_panel, objects.top_nodes_panel);
+}
+
+void TFTView_320x240::updateRemoteAdminTarget(void)
+{
+    const NodeRecord *record = currentNode ? nodeRecord(currentNode) : nullptr;
+    if (record) {
+        setNodeImage(currentNode, (MeshtasticView::eRole)record->user.role, record->unmessagable, objects.remote_admin_to_image);
+        const char *label = nodeDisplayName(currentNode);
+        lv_label_set_text(objects.remote_admin_to_button_label, label ? label : "");
+        if (currentNode != ownNode) {
+            lv_obj_remove_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
+        } else {
+            lv_obj_add_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
+        }
+    } else {
+        setNodeImage(0, eRole::unknown, false, objects.remote_admin_to_image);
+        lv_label_set_text(objects.remote_admin_to_button_label, _("choose target node"));
+        lv_obj_add_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
+    }
+    if (!remoteAdminConnected) {
+        lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+    }
+}
+
+void TFTView_320x240::updateRemoteAdminInfo(void)
+{
+    char info[352];
+    lv_snprintf(info, sizeof(info), "%s%s%s%s%s", remoteAdminOwnerInfo, remoteAdminOwnerInfo[0] ? "\n" : "",
+                remoteAdminDeviceInfo, remoteAdminDeviceInfo[0] ? "\n" : "", remoteAdminLoRaInfo);
+    lv_label_set_text(objects.remote_admin_info_label, info);
+}
+
+void TFTView_320x240::resetRemoteAdminState(void)
+{
+    remoteAdminNode = 0;
+    remoteAdminConnectStartedMs = 0;
+    remoteAdminRebootArmedMs = 0;
+    remoteAdminConnecting = false;
+    remoteAdminConnected = false;
+    remoteAdminRebootConfirmArmed = false;
+    remoteAdminOwnerInfo[0] = '\0';
+    remoteAdminDeviceInfo[0] = '\0';
+    remoteAdminLoRaInfo[0] = '\0';
+    updateRemoteAdminInfo();
+    lv_label_set_text(objects.remote_admin_status_label, "");
+    lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+    lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+}
+
+void TFTView_320x240::ui_event_remote_admin_connect(lv_event_t *e)
+{
+    const NodeRecord *record = currentNode ? THIS->nodeRecord(currentNode) : nullptr;
+    if (!record || currentNode == THIS->ownNode) {
+        THIS->updateRemoteAdminTarget();
+        return;
+    }
+
+    THIS->resetRemoteAdminState();
+    THIS->remoteAdminNode = currentNode;
+    THIS->remoteAdminConnecting = true;
+    THIS->remoteAdminConnectStartedMs = static_cast<uint32_t>(millis());
+    lv_label_set_text(objects.remote_admin_status_label, _("Connecting..."));
+
+    THIS->controller->requestOwner(THIS->remoteAdminNode);
+    THIS->controller->requestDeviceMetadata(THIS->remoteAdminNode);
+    THIS->controller->requestLoRaConfig(THIS->remoteAdminNode);
+}
+
+void TFTView_320x240::ui_event_remote_admin_reboot(lv_event_t *e)
+{
+    if (!THIS->remoteAdminConnected || !THIS->remoteAdminNode) {
+        return;
+    }
+
+    const uint32_t now = static_cast<uint32_t>(millis());
+    if (THIS->remoteAdminRebootConfirmArmed && static_cast<uint32_t>(now - THIS->remoteAdminRebootArmedMs) < 10 * 1000) {
+        THIS->remoteAdminRebootConfirmArmed = false;
+        THIS->controller->requestReboot(5, THIS->remoteAdminNode);
+        THIS->remoteAdminConnected = false;
+        THIS->remoteAdminConnecting = false;
+        THIS->remoteAdminNode = 0;
+        lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+        lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+        lv_label_set_text(objects.remote_admin_status_label, _("Reboot sent"));
+    } else {
+        THIS->remoteAdminRebootConfirmArmed = true;
+        THIS->remoteAdminRebootArmedMs = now;
+        lv_label_set_text(objects.remote_admin_reboot_label, _("Confirm reboot?"));
+    }
+}
+
 void TFTView_320x240::ui_event_trace_route_start(lv_event_t *e)
 {
     if (!spinnerButton) {
@@ -6835,6 +6941,29 @@ void TFTView_320x240::onTracerouteCallback(const ResponseHandler::Request &req, 
 void TFTView_320x240::handleResponse(uint32_t from, const uint32_t id, const meshtastic_Routing &routing,
                                      const meshtastic_MeshPacket &p)
 {
+    if (remoteAdminNode && from == remoteAdminNode && routing.which_variant == meshtastic_Routing_error_reason_tag) {
+        if (routing.error_reason == meshtastic_Routing_Error_ADMIN_PUBLIC_KEY_UNAUTHORIZED ||
+            routing.error_reason == meshtastic_Routing_Error_NOT_AUTHORIZED ||
+            routing.error_reason == meshtastic_Routing_Error_PKI_UNKNOWN_PUBKEY ||
+            routing.error_reason == meshtastic_Routing_Error_PKI_FAILED ||
+            routing.error_reason == meshtastic_Routing_Error_NO_CHANNEL) {
+            remoteAdminConnecting = false;
+            remoteAdminConnected = false;
+            remoteAdminRebootConfirmArmed = false;
+            lv_label_set_text(objects.remote_admin_status_label,
+                              _("Not authorized: add this device's public key to the remote node's admin keys"));
+            lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+            lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+        } else if (routing.error_reason == meshtastic_Routing_Error_ADMIN_BAD_SESSION_KEY) {
+            remoteAdminConnecting = false;
+            remoteAdminConnected = false;
+            remoteAdminRebootConfirmArmed = false;
+            lv_label_set_text(objects.remote_admin_status_label, _("Session expired, press Connect again"));
+            lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+            lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+        }
+    }
+
     ResponseHandler::Request req{};
     bool ack = false;
     if (from == ownNode) {
@@ -6956,6 +7085,44 @@ void TFTView_320x240::handleTraceRouteResponse(const meshtastic_Routing &routing
             lv_obj_set_style_outline_color(objects.trace_route_start_button, lv_color_hex(0xDBD251), LV_PART_MAIN);
         }
     }
+}
+
+void TFTView_320x240::handleRemoteAdminResponse(uint32_t from, const meshtastic_AdminMessage &admin)
+{
+    if (!remoteAdminNode || from != remoteAdminNode) {
+        return;
+    }
+
+    remoteAdminConnecting = false;
+    remoteAdminConnected = true;
+    lv_label_set_text(objects.remote_admin_status_label, _("Connected"));
+    lv_obj_remove_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+
+    switch (admin.which_payload_variant) {
+    case meshtastic_AdminMessage_get_owner_response_tag:
+        lv_snprintf(remoteAdminOwnerInfo, sizeof(remoteAdminOwnerInfo), _("Owner: %s (%s)"), admin.get_owner_response.long_name,
+                    admin.get_owner_response.short_name);
+        break;
+    case meshtastic_AdminMessage_get_device_metadata_response_tag:
+        lv_snprintf(remoteAdminDeviceInfo, sizeof(remoteAdminDeviceInfo), _("Firmware: %s, hardware model: %u, role: %u"),
+                    admin.get_device_metadata_response.firmware_version,
+                    static_cast<unsigned>(admin.get_device_metadata_response.hw_model),
+                    static_cast<unsigned>(admin.get_device_metadata_response.role));
+        break;
+    case meshtastic_AdminMessage_get_config_response_tag: {
+        const meshtastic_Config &config = admin.get_config_response;
+        if (config.which_payload_variant == meshtastic_Config_lora_tag) {
+            const meshtastic_Config_LoRaConfig &lora = config.payload_variant.lora;
+            lv_snprintf(remoteAdminLoRaInfo, sizeof(remoteAdminLoRaInfo), _("LoRa region: %s, modem preset: %s, use preset: %s"),
+                        LoRaPresets::loRaRegionToString(lora.region), LoRaPresets::modemPresetToString(lora.modem_preset),
+                        lora.use_preset ? _("yes") : _("no"));
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    updateRemoteAdminInfo();
 }
 
 void TFTView_320x240::handleResponse(uint32_t from, uint32_t id, const meshtastic_RouteDiscovery &route)
@@ -8493,6 +8660,9 @@ void TFTView_320x240::setGroupFocus(lv_obj_t *panel)
     } else if (panel == objects.tools_packet_log_panel) {
         lv_group_focus_obj(objects.tools_packet_log_panel);
         input_policy::InputContextState::instance().setFocusSemantic(input_policy::FocusSemantic::Scrollable);
+    } else if (panel == objects.remote_admin_panel) {
+        lv_group_focus_obj(objects.remote_admin_to_button);
+        input_policy::InputContextState::instance().setFocusSemantic(input_policy::FocusSemantic::Scrollable);
     } else if (panel == objects.settings_screen_lock_panel) {
         lv_buttonmatrix_set_selected_button(objects.screen_lock_button_matrix, 0);
         lv_group_focus_obj(objects.screen_lock_button_matrix);
@@ -8836,6 +9006,9 @@ void TFTView_320x240::nodeClicked(NodeId id)
     } else if (chooseNodeTraceRoute) {
         chooseNodeTraceRoute = false;
         ui_event_trace_route(nullptr);
+    } else if (chooseNodeRemoteAdmin) {
+        chooseNodeRemoteAdmin = false;
+        ui_event_remote_admin(nullptr);
     } else {
         if (virtualNodeList) {
             virtualNodeList->setExpanded(currentNode);
@@ -9230,6 +9403,16 @@ void TFTView_320x240::task_handler(void)
             actTime++;
             updateTime();
             updateTransferStatus();
+
+            const uint32_t nowMs = static_cast<uint32_t>(millis());
+            if (remoteAdminConnecting && static_cast<uint32_t>(nowMs - remoteAdminConnectStartedMs) >= 60 * 1000) {
+                remoteAdminConnecting = false;
+                lv_label_set_text(objects.remote_admin_status_label, _("No response from node"));
+            }
+            if (remoteAdminRebootConfirmArmed && static_cast<uint32_t>(nowMs - remoteAdminRebootArmedMs) >= 10 * 1000) {
+                remoteAdminRebootConfirmArmed = false;
+                lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+            }
 
             if (curtime - lastrun5 >= 5) { // call every 5s
                 lastrun5 = curtime;

@@ -109,6 +109,7 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     void packetReceived(const meshtastic_MeshPacket &p) override;
     void handleResponse(uint32_t from, uint32_t id, const meshtastic_Routing &routing, const meshtastic_MeshPacket &p) override;
     void handleResponse(uint32_t from, uint32_t id, const meshtastic_RouteDiscovery &route) override;
+    void handleRemoteAdminResponse(uint32_t from, const meshtastic_AdminMessage &admin) override;
     void handlePositionResponse(uint32_t from, uint32_t request_id, int32_t rx_rssi, float rx_snr, bool isNeighbor) override;
     void notifyRestoreMessages(int32_t percentage) override;
     void notifyMessagesRestored(void) override;
@@ -344,6 +345,9 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     void scanSignal(uint32_t scanNo);
     void handleTraceRouteResponse(const meshtastic_Routing &routing);
     void addNodeToTraceRoute(uint32_t nodeNum, lv_obj_t *panel);
+    void updateRemoteAdminTarget(void);
+    void updateRemoteAdminInfo(void);
+    void resetRemoteAdminState(void);
     void purgeNode(uint32_t nodeNum);
     void removeSpinner(void);
     void *traceRouteNodeCallbackUserData(NodeId id) const;
@@ -509,6 +513,10 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     static void ui_event_trace_route_to(lv_event_t *e);
     static void ui_event_trace_route_start(lv_event_t *e);
     static void ui_event_trace_route_node(lv_event_t *e);
+    static void ui_event_remote_admin(lv_event_t *e);
+    static void ui_event_remote_admin_to(lv_event_t *e);
+    static void ui_event_remote_admin_connect(lv_event_t *e);
+    static void ui_event_remote_admin_reboot(lv_event_t *e);
     static void ui_event_node_details(lv_event_t *e);
     static void ui_event_statistics(lv_event_t *e);
     static void ui_event_packet_log(lv_event_t *e);
@@ -590,6 +598,16 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     uint32_t selectedHops;                                // remember selected choice
     bool chooseNodeSignalScanner;                         // chose a target node for signal scanner
     bool chooseNodeTraceRoute;                            // chose a target node for trace route
+    bool chooseNodeRemoteAdmin;    // chose a target node for remote administration
+    uint32_t remoteAdminNode = 0;
+    uint32_t remoteAdminConnectStartedMs = 0;
+    uint32_t remoteAdminRebootArmedMs = 0;
+    bool remoteAdminConnecting = false;
+    bool remoteAdminConnected = false;
+    bool remoteAdminRebootConfirmArmed = false;
+    char remoteAdminOwnerInfo[96]{};
+    char remoteAdminDeviceInfo[112]{};
+    char remoteAdminLoRaInfo[128]{};
     char old_val1_scratch[64], old_val2_scratch[64];      // temporary scratch buffers for settings strings
     std::array<lv_obj_t *, c_max_channels> ch_label;      // indexable label list for settings
     meshtastic_Channel *channel_scratch;                  // temporary scratch copy of channel db

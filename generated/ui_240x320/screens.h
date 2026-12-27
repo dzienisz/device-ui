@@ -263,6 +263,8 @@ typedef struct _objects_t {
     lv_obj_t *tools_statistics_label;
     lv_obj_t *tools_packet_log_button;
     lv_obj_t *tools_packet_log_label;
+    lv_obj_t *tools_remote_admin_button;
+    lv_obj_t *tools_remote_admin_label;
     lv_obj_t *advanced_settings_panel;
     lv_obj_t *top_panel;
     lv_obj_t *meshtastic_image;
@@ -306,6 +308,9 @@ typedef struct _objects_t {
     lv_obj_t *top_trace_route_panel;
     lv_obj_t *top_trace_route_label;
     lv_obj_t *top_trace_route_image;
+    lv_obj_t *top_remote_admin_panel;
+    lv_obj_t *top_remote_admin_label;
+    lv_obj_t *top_remote_admin_image;
     lv_obj_t *top_neighbors_panel;
     lv_obj_t *top_neighbors_label;
     lv_obj_t *top_neighbors_image;
@@ -548,6 +553,16 @@ typedef struct _objects_t {
     lv_obj_t *start_button_panel;
     lv_obj_t *trace_route_start_button;
     lv_obj_t *trace_route_start_label;
+    lv_obj_t *remote_admin_panel;
+    lv_obj_t *remote_admin_to_button;
+    lv_obj_t *remote_admin_to_image;
+    lv_obj_t *remote_admin_to_button_label;
+    lv_obj_t *remote_admin_connect_button;
+    lv_obj_t *remote_admin_connect_label;
+    lv_obj_t *remote_admin_reboot_button;
+    lv_obj_t *remote_admin_reboot_label;
+    lv_obj_t *remote_admin_status_label;
+    lv_obj_t *remote_admin_info_label;
     lv_obj_t *node_details_panel;
     lv_obj_t *details_panel;
     lv_obj_t *node_details_image;

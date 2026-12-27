@@ -1131,9 +1131,11 @@ bool ViewController::packetReceived(const meshtastic_MeshPacket &p)
                     // invalid channel or interface
                 case meshtastic_Routing_Error_PKI_FAILED:
                 case meshtastic_Routing_Error_PKI_UNKNOWN_PUBKEY:
+                case meshtastic_Routing_Error_NOT_AUTHORIZED:
+                case meshtastic_Routing_Error_ADMIN_BAD_SESSION_KEY:
                 case meshtastic_Routing_Error_ADMIN_PUBLIC_KEY_UNAUTHORIZED:
                 case meshtastic_Routing_Error_PKI_SEND_FAIL_PUBLIC_KEY:
-                    // this response is sent by the other node when encryption keys differ (outdated)
+                    // Forward routing errors so the view can present a specific status.
                     view->handleResponse(p.from, p.decoded.request_id, routing, p);
                     break;
                 default:
