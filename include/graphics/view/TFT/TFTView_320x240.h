@@ -352,7 +352,7 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     void updateRemoteAdminControls(void);
     void requestRemoteAdminSettingsStep(void);
     void advanceRemoteAdminSettingsStep(void);
-    void appendRemoteAdminSettingsLine(const char *line);
+    void appendRemoteAdminSettingsRow(const char *name, const char *value);
     void purgeNode(uint32_t nodeNum);
     void removeSpinner(void);
     void *traceRouteNodeCallbackUserData(NodeId id) const;
@@ -524,6 +524,7 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     static void ui_event_remote_admin_reboot(lv_event_t *e);
     static void ui_event_remote_admin_save(lv_event_t *e);
     static void ui_event_remote_admin_settings(lv_event_t *e);
+    static void ui_event_remote_admin_settings_back(lv_event_t *e);
     static void ui_event_node_details(lv_event_t *e);
     static void ui_event_statistics(lv_event_t *e);
     static void ui_event_packet_log(lv_event_t *e);
@@ -620,6 +621,8 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     uint8_t remoteAdminSaveExpectedAcks = 0;
     uint8_t remoteAdminSaveReceivedAcks = 0;
     uint32_t remoteAdminSaveStartedMs = 0;
+    bool remoteAdminSaveResultActive = false;
+    uint32_t remoteAdminSaveResultStartedMs = 0;
     bool remoteAdminHasOwner = false;
     bool remoteAdminHasDeviceConfig = false;
     bool remoteAdminRoleEditable = false;
@@ -634,10 +637,9 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     meshtastic_Config_DeviceConfig remoteAdminDeviceConfig{};
     meshtastic_User remoteAdminPendingUser{};
     meshtastic_Config_DeviceConfig remoteAdminPendingDeviceConfig{};
-    char remoteAdminOwnerInfo[96]{};
     char remoteAdminDeviceInfo[112]{};
     char remoteAdminLoRaInfo[128]{};
-    char remoteAdminSettingsInfo[512]{};
+    uint16_t remoteAdminSettingsRow = 0;
     char old_val1_scratch[64], old_val2_scratch[64];      // temporary scratch buffers for settings strings
     std::array<lv_obj_t *, c_max_channels> ch_label;      // indexable label list for settings
     meshtastic_Channel *channel_scratch;                  // temporary scratch copy of channel db

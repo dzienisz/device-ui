@@ -57,8 +57,18 @@ bool RemoteAdminSession::attach(uint32_t nodeId, meshtastic_AdminMessage &reques
 
 bool RemoteAdminSession::isValid(uint32_t nodeId, uint32_t nowMs) const
 {
+    return remainingMs(nodeId, nowMs) != 0;
+}
+
+uint32_t RemoteAdminSession::remainingMs(uint32_t nodeId, uint32_t nowMs) const
+{
     const size_t index = findNode(nodeId);
-    return index != size_ && static_cast<uint32_t>(nowMs - entries_[index].storedMs) < kValidityMs;
+    if (index == size_) {
+        return 0;
+    }
+
+    const uint32_t elapsed = static_cast<uint32_t>(nowMs - entries_[index].storedMs);
+    return elapsed < kValidityMs ? kValidityMs - elapsed : 0;
 }
 
 void RemoteAdminSession::clear()

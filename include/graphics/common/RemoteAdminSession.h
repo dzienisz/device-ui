@@ -14,6 +14,7 @@ class RemoteAdminSession
     void update(uint32_t nodeId, const meshtastic_AdminMessage &response, uint32_t nowMs);
     bool attach(uint32_t nodeId, meshtastic_AdminMessage &request, uint32_t nowMs) const;
     bool isValid(uint32_t nodeId, uint32_t nowMs) const;
+    uint32_t remainingMs(uint32_t nodeId, uint32_t nowMs) const;
     void clear();
 
   private:

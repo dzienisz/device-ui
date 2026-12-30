@@ -37,6 +37,7 @@ class ViewController
     virtual bool requestOwner(uint32_t nodeId = 0);
     virtual bool requestDeviceMetadata(uint32_t nodeId = 0);
     bool isRemoteAdminSessionValid(uint32_t nodeId) const;
+    uint32_t remoteAdminSessionRemainingMs(uint32_t nodeId, uint32_t nowMs) const;
     // request WLAN/BT/MQTT connection status
     virtual bool requestDeviceConnectionStatus(void);
 

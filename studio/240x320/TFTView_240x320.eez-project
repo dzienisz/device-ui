@@ -23445,16 +23445,16 @@
               "groupIndex": 0,
               "children": [
                 {
-                  "objID": "09c64b61-1ae5-47da-b29b-34a906932931",
-                  "type": "LVGLButtonWidget",
+                  "objID": "9ae9351a-fe5d-45a1-a872-c7a2c87dcae3",
+                  "type": "LVGLPanelWidget",
                   "left": 0,
                   "top": 0,
                   "width": 100,
-                  "height": 38,
+                  "height": 0,
                   "customInputs": [],
                   "customOutputs": [],
                   "style": {
-                    "objID": "7f04c452-7ab1-4f4f-973d-25020b2bbd80",
+                    "objID": "0f38d853-a225-4eab-9e2e-844ac29053bb",
                     "useStyle": "default",
                     "conditionalStyles": [],
                     "childStyles": []
@@ -23462,23 +23462,55 @@
                   "hiddenInEditor": true,
                   "timeline": [],
                   "eventHandlers": [],
-                  "identifier": "RemoteAdminToButton",
+                  "identifier": "RemoteAdminTargetRow",
                   "leftUnit": "px",
                   "topUnit": "px",
                   "widthUnit": "%",
-                  "heightUnit": "px",
+                  "heightUnit": "content",
+                  "widgetFlags": "GESTURE_BUBBLE|EVENT_BUBBLE|SCROLL_ON_FOCUS",
+                  "hiddenFlag": false,
+                  "hiddenFlagType": "literal",
+                  "clickableFlag": false,
+                  "clickableFlagType": "literal",
+                  "checkedStateType": "literal",
+                  "disabledStateType": "literal",
+                  "states": "",
+                  "localStyles": {
+                    "objID": "70b23461-166d-4dd4-8191-1b24763fc384",
+                    "definition": {
+                      "MAIN": {
+                        "DEFAULT": {
+                          "layout": "FLEX",
+                          "flex_flow": "ROW",
+                          "flex_cross_place": "CENTER",
+                          "flex_track_place": "CENTER",
+                          "pad_left": 0,
+                          "pad_right": 0,
+                          "pad_top": 0,
+                          "pad_bottom": 0,
+                          "pad_column": 4,
+                          "pad_row": 4,
+                          "bg_opa": 0,
+                          "border_width": 0,
+                          "radius": 0,
+                          "shadow_width": 0
+                        }
+                      }
+                    }
+                  },
+                  "groupIndex": 0,
                   "children": [
                     {
-                      "objID": "d172a96c-f6fd-4b31-b1bb-7582ea471025",
-                      "type": "LVGLImageWidget",
-                      "left": -5,
-                      "top": -6,
-                      "width": 32,
+                      "objID": "09c64b61-1ae5-47da-b29b-34a906932931",
+                      "type": "LVGLButtonWidget",
+                      "left": 0,
+                      "top": 0,
+                      "width": 10,
                       "height": 32,
                       "customInputs": [],
                       "customOutputs": [],
                       "style": {
-                        "objID": "1200e701-ce2f-4520-8360-d1d5b8e777db",
+                        "objID": "7f04c452-7ab1-4f4f-973d-25020b2bbd80",
                         "useStyle": "default",
                         "conditionalStyles": [],
                         "childStyles": []
@@ -23486,157 +23518,162 @@
                       "hiddenInEditor": true,
                       "timeline": [],
                       "eventHandlers": [],
-                      "identifier": "RemoteAdminToImage",
+                      "identifier": "RemoteAdminToButton",
                       "leftUnit": "px",
                       "topUnit": "px",
                       "widthUnit": "px",
                       "heightUnit": "px",
-                      "children": [],
-                      "widgetFlags": "ADV_HITTEST|CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                      "children": [
+                        {
+                          "objID": "d172a96c-f6fd-4b31-b1bb-7582ea471025",
+                          "type": "LVGLImageWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 24,
+                          "height": 24,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "1200e701-ce2f-4520-8360-d1d5b8e777db",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminToImage",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "px",
+                          "heightUnit": "px",
+                          "children": [],
+                          "widgetFlags": "ADV_HITTEST|CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                          "hiddenFlag": false,
+                          "hiddenFlagType": "literal",
+                          "clickableFlagType": "literal",
+                          "checkedStateType": "literal",
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "localStyles": {
+                            "objID": "103623e1-07db-4d98-b633-ad7e6a37f724",
+                            "definition": {
+                              "MAIN": {
+                                "DEFAULT": {
+                                  "border_width": 2,
+                                  "border_color": "#5d9388",
+                                  "img_recolor": "#FFFFFF",
+                                  "img_recolor_opa": 255,
+                                  "align": "LEFT_MID",
+                                  "radius": 6,
+                                  "bg_color": "#5d9388",
+                                  "bg_opa": 255
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0,
+                          "image": "node_client_image",
+                          "setPivot": true,
+                          "pivotX": 0,
+                          "pivotY": 0,
+                          "zoom": 256,
+                          "angle": 0,
+                          "innerAlign": "CENTER",
+                          "sizeMode": "VIRTUAL"
+                        },
+                        {
+                          "objID": "39c29a53-077e-420c-a734-6541e22b4914",
+                          "type": "LVGLLabelWidget",
+                          "left": 30,
+                          "top": 0,
+                          "width": 80,
+                          "height": 20,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "c970be6d-3a35-4162-b900-aade42536d61",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminToButtonLabel",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "%",
+                          "heightUnit": "content",
+                          "children": [],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                          "hiddenFlag": false,
+                          "hiddenFlagType": "literal",
+                          "clickableFlagType": "literal",
+                          "checkedStateType": "literal",
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "localStyles": {
+                            "objID": "774151e5-063d-4d89-9bbe-73cd9a14ed06",
+                            "definition": {
+                              "MAIN": {
+                                "DEFAULT": {
+                                  "align": "LEFT_MID",
+                                  "text_align": "LEFT"
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0,
+                          "text": "choose target node",
+                          "textType": "translated-literal",
+                          "longMode": "DOT",
+                          "recolor": false,
+                          "useStaticText": true
+                        }
+                      ],
+                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
                       "hiddenFlag": false,
                       "hiddenFlagType": "literal",
+                      "clickableFlag": true,
                       "clickableFlagType": "literal",
                       "checkedStateType": "literal",
                       "disabledStateType": "literal",
                       "states": "",
+                      "useStyle": "SettingsButtonStyle",
                       "localStyles": {
-                        "objID": "103623e1-07db-4d98-b633-ad7e6a37f724",
+                        "objID": "a63d73e0-fb7b-4b2b-90ce-19cda65a6dfc",
                         "definition": {
                           "MAIN": {
                             "DEFAULT": {
-                              "border_width": 3,
-                              "border_color": "#5d9388",
-                              "img_recolor": "#FFFFFF",
-                              "img_recolor_opa": 255,
-                              "align": "TOP_LEFT",
+                              "align": "DEFAULT",
                               "radius": 6,
-                              "bg_color": "#5d9388",
-                              "bg_opa": 255
+                              "shadow_width": 0,
+                              "shadow_ofs_y": 0,
+                              "border_width": 1,
+                              "border_color": "#808080",
+                              "flex_grow": 1,
+                              "pad_left": 4,
+                              "pad_right": 4,
+                              "pad_top": 0,
+                              "pad_bottom": 0
                             }
                           }
                         }
                       },
-                      "groupIndex": 0,
-                      "image": "node_client_image",
-                      "setPivot": true,
-                      "pivotX": 0,
-                      "pivotY": 0,
-                      "zoom": 256,
-                      "angle": 0,
-                      "innerAlign": "CENTER",
-                      "sizeMode": "VIRTUAL"
+                      "groupIndex": 0
                     },
                     {
-                      "objID": "39c29a53-077e-420c-a734-6541e22b4914",
-                      "type": "LVGLLabelWidget",
-                      "left": 40,
-                      "top": 0,
-                      "width": 80,
-                      "height": 20,
-                      "customInputs": [],
-                      "customOutputs": [],
-                      "style": {
-                        "objID": "c970be6d-3a35-4162-b900-aade42536d61",
-                        "useStyle": "default",
-                        "conditionalStyles": [],
-                        "childStyles": []
-                      },
-                      "hiddenInEditor": true,
-                      "timeline": [],
-                      "eventHandlers": [],
-                      "identifier": "RemoteAdminToButtonLabel",
-                      "leftUnit": "px",
-                      "topUnit": "px",
-                      "widthUnit": "%",
-                      "heightUnit": "content",
-                      "children": [],
-                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
-                      "hiddenFlag": false,
-                      "hiddenFlagType": "literal",
-                      "clickableFlagType": "literal",
-                      "checkedStateType": "literal",
-                      "disabledStateType": "literal",
-                      "states": "",
-                      "localStyles": {
-                        "objID": "774151e5-063d-4d89-9bbe-73cd9a14ed06",
-                        "definition": {
-                          "MAIN": {
-                            "DEFAULT": {
-                              "align": "TOP_LEFT",
-                              "text_align": "LEFT"
-                            }
-                          }
-                        }
-                      },
-                      "groupIndex": 0,
-                      "text": "choose target node",
-                      "textType": "translated-literal",
-                      "longMode": "SCROLL",
-                      "recolor": false,
-                      "useStaticText": true
-                    }
-                  ],
-                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
-                  "hiddenFlag": false,
-                  "hiddenFlagType": "literal",
-                  "clickableFlag": true,
-                  "clickableFlagType": "literal",
-                  "checkedStateType": "literal",
-                  "disabledStateType": "literal",
-                  "states": "",
-                  "useStyle": "SettingsButtonStyle",
-                  "localStyles": {
-                    "objID": "a63d73e0-fb7b-4b2b-90ce-19cda65a6dfc",
-                    "definition": {
-                      "MAIN": {
-                        "DEFAULT": {
-                          "align": "TOP_MID",
-                          "radius": 6,
-                          "shadow_width": 0,
-                          "shadow_ofs_y": 0,
-                          "border_width": 1,
-                          "border_color": "#808080"
-                        }
-                      }
-                    }
-                  },
-                  "groupIndex": 0
-                },
-                {
-                  "objID": "824fb770-1d17-48a9-9991-84637fd35f2a",
-                  "type": "LVGLButtonWidget",
-                  "left": 0,
-                  "top": 0,
-                  "width": 95,
-                  "height": 30,
-                  "customInputs": [],
-                  "customOutputs": [],
-                  "style": {
-                    "objID": "90cca6e1-ccce-40ae-8c96-405447cd921d",
-                    "useStyle": "default",
-                    "conditionalStyles": [],
-                    "childStyles": []
-                  },
-                  "hiddenInEditor": true,
-                  "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "RemoteAdminConnectButton",
-                  "leftUnit": "px",
-                  "topUnit": "px",
-                  "widthUnit": "%",
-                  "heightUnit": "px",
-                  "children": [
-                    {
-                      "objID": "8568df68-51ed-4359-adaf-650487f23feb",
-                      "type": "LVGLLabelWidget",
+                      "objID": "824fb770-1d17-48a9-9991-84637fd35f2a",
+                      "type": "LVGLButtonWidget",
                       "left": 0,
                       "top": 0,
-                      "width": 100,
-                      "height": 16,
+                      "width": 30,
+                      "height": 30,
                       "customInputs": [],
                       "customOutputs": [],
                       "style": {
-                        "objID": "ec0cfdae-71d4-47d3-844f-62ad2c8c41f8",
+                        "objID": "90cca6e1-ccce-40ae-8c96-405447cd921d",
                         "useStyle": "default",
                         "conditionalStyles": [],
                         "childStyles": []
@@ -23644,69 +23681,97 @@
                       "hiddenInEditor": true,
                       "timeline": [],
                       "eventHandlers": [],
-                      "identifier": "RemoteAdminConnectLabel",
+                      "identifier": "RemoteAdminConnectButton",
                       "leftUnit": "px",
                       "topUnit": "px",
                       "widthUnit": "%",
-                      "heightUnit": "content",
-                      "children": [],
-                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                      "heightUnit": "px",
+                      "children": [
+                        {
+                          "objID": "8568df68-51ed-4359-adaf-650487f23feb",
+                          "type": "LVGLLabelWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 100,
+                          "height": 16,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "ec0cfdae-71d4-47d3-844f-62ad2c8c41f8",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminConnectLabel",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "%",
+                          "heightUnit": "content",
+                          "children": [],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                          "hiddenFlag": false,
+                          "hiddenFlagType": "literal",
+                          "clickableFlagType": "literal",
+                          "checkedStateType": "literal",
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "localStyles": {
+                            "objID": "1dbb6f82-c736-4b54-8bbe-0aae1b4de882",
+                            "definition": {
+                              "MAIN": {
+                                "DISABLED": {
+                                  "bg_color": "#000000"
+                                },
+                                "DEFAULT": {
+                                  "align": "CENTER"
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0,
+                          "text": "Connect",
+                          "textType": "translated-literal",
+                          "longMode": "DOT",
+                          "recolor": false,
+                          "useStaticText": true
+                        }
+                      ],
+                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
                       "hiddenFlag": false,
                       "hiddenFlagType": "literal",
+                      "clickableFlag": true,
                       "clickableFlagType": "literal",
                       "checkedStateType": "literal",
+                      "disabledState": false,
                       "disabledStateType": "literal",
                       "states": "",
+                      "useStyle": "SettingsButtonStyle",
                       "localStyles": {
-                        "objID": "1dbb6f82-c736-4b54-8bbe-0aae1b4de882",
+                        "objID": "5440f93b-f601-4640-9639-83deaf5d32fc",
                         "definition": {
                           "MAIN": {
-                            "DISABLED": {
-                              "bg_color": "#000000"
-                            },
                             "DEFAULT": {
-                              "align": "CENTER"
+                              "align": "DEFAULT",
+                              "shadow_width": 0,
+                              "pad_left": 2,
+                              "pad_right": 2
+                            },
+                            "PRESSED": {
+                              "bg_color": "#4DB270",
+                              "text_color": "#015114"
+                            },
+                            "DISABLED": {
+                              "text_color": "#808080"
                             }
                           }
                         }
                       },
-                      "groupIndex": 0,
-                      "text": "Connect",
-                      "textType": "translated-literal",
-                      "longMode": "DOT",
-                      "recolor": false,
-                      "useStaticText": true
+                      "groupIndex": 0
                     }
-                  ],
-                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
-                  "hiddenFlag": false,
-                  "hiddenFlagType": "literal",
-                  "clickableFlag": true,
-                  "clickableFlagType": "literal",
-                  "checkedStateType": "literal",
-                  "disabledState": false,
-                  "disabledStateType": "literal",
-                  "states": "",
-                  "useStyle": "SettingsButtonStyle",
-                  "localStyles": {
-                    "objID": "5440f93b-f601-4640-9639-83deaf5d32fc",
-                    "definition": {
-                      "MAIN": {
-                        "DEFAULT": {
-                          "align": "TOP_MID",
-                          "shadow_width": 0
-                        },
-                        "PRESSED": {
-                          "bg_color": "#4DB270",
-                          "text_color": "#015114"
-                        },
-                        "DISABLED": {
-                          "text_color": "#808080"
-                        }
-                      }
-                    }
-                  },
-                  "groupIndex": 0
+                  ]
                 },
                 {
                   "objID": "a3c8b7ec-25db-4a5f-9681-4bb31813be54",
@@ -23758,485 +23823,6 @@
                   "useStaticText": true
                 },
                 {
-                  "objID": "0a7292a4-984b-4add-9c17-676d25fcd04e",
-                  "type": "LVGLTextareaWidget",
-                  "left": 0,
-                  "top": 0,
-                  "width": 95,
-                  "height": 30,
-                  "customInputs": [],
-                  "customOutputs": [],
-                  "style": {
-                    "objID": "86e1d733-daa0-4378-9f5f-ceeb35cd8e24",
-                    "useStyle": "default",
-                    "conditionalStyles": [],
-                    "childStyles": []
-                  },
-                  "hiddenInEditor": true,
-                  "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "RemoteAdminLongNameTextarea",
-                  "leftUnit": "px",
-                  "topUnit": "px",
-                  "widthUnit": "%",
-                  "heightUnit": "px",
-                  "children": [],
-                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SNAPPABLE",
-                  "hiddenFlagType": "literal",
-                  "clickableFlag": true,
-                  "clickableFlagType": "literal",
-                  "flagScrollbarMode": "off",
-                  "checkedStateType": "literal",
-                  "disabledStateType": "literal",
-                  "states": "",
-                  "localStyles": {
-                    "objID": "2ab42f24-6091-4121-88aa-ab0e5ffd75e7",
-                    "definition": {
-                      "MAIN": {
-                        "DEFAULT": {
-                          "pad_top": 2,
-                          "pad_bottom": 2,
-                          "align": "TOP_LEFT",
-                          "text_align": "CENTER"
-                        }
-                      }
-                    }
-                  },
-                  "groupIndex": 0,
-                  "text": "",
-                  "textType": "literal",
-                  "placeholder": "Long name",
-                  "oneLineMode": true,
-                  "passwordMode": false,
-                  "acceptedCharacters": "",
-                  "maxTextLength": 39
-                },
-                {
-                  "objID": "f2b4ccf8-12fb-48a7-8b93-e1e49b6db86c",
-                  "type": "LVGLTextareaWidget",
-                  "left": 0,
-                  "top": 0,
-                  "width": 95,
-                  "height": 30,
-                  "customInputs": [],
-                  "customOutputs": [],
-                  "style": {
-                    "objID": "2fec3cf4-c436-43db-b5cd-6bc65f4f962b",
-                    "useStyle": "default",
-                    "conditionalStyles": [],
-                    "childStyles": []
-                  },
-                  "hiddenInEditor": true,
-                  "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "RemoteAdminShortNameTextarea",
-                  "leftUnit": "px",
-                  "topUnit": "px",
-                  "widthUnit": "%",
-                  "heightUnit": "px",
-                  "children": [],
-                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SNAPPABLE",
-                  "hiddenFlagType": "literal",
-                  "clickableFlag": true,
-                  "clickableFlagType": "literal",
-                  "flagScrollbarMode": "off",
-                  "checkedStateType": "literal",
-                  "disabledStateType": "literal",
-                  "states": "",
-                  "localStyles": {
-                    "objID": "b780e26b-c08d-4b8e-ae36-b9a4716680b4",
-                    "definition": {
-                      "MAIN": {
-                        "DEFAULT": {
-                          "pad_top": 2,
-                          "pad_bottom": 2,
-                          "align": "TOP_MID",
-                          "text_align": "CENTER"
-                        }
-                      }
-                    }
-                  },
-                  "groupIndex": 0,
-                  "text": "",
-                  "textType": "literal",
-                  "placeholder": "Short name",
-                  "oneLineMode": true,
-                  "passwordMode": false,
-                  "acceptedCharacters": "",
-                  "maxTextLength": 4
-                },
-                {
-                  "objID": "54819d37-426a-45d2-9d06-e95a8fa004bb",
-                  "type": "LVGLDropdownWidget",
-                  "left": 0,
-                  "top": 0,
-                  "width": 95,
-                  "height": 30,
-                  "customInputs": [],
-                  "customOutputs": [],
-                  "style": {
-                    "objID": "2510a249-1526-42d4-9414-85d5cf6f0659",
-                    "useStyle": "default",
-                    "conditionalStyles": [],
-                    "childStyles": []
-                  },
-                  "hiddenInEditor": true,
-                  "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "RemoteAdminRoleDropdown",
-                  "leftUnit": "px",
-                  "topUnit": "px",
-                  "widthUnit": "%",
-                  "heightUnit": "px",
-                  "children": [],
-                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
-                  "hiddenFlagType": "literal",
-                  "clickableFlag": true,
-                  "clickableFlagType": "literal",
-                  "checkedStateType": "literal",
-                  "disabledStateType": "literal",
-                  "states": "",
-                  "useStyle": "DropDownStyle",
-                  "localStyles": {
-                    "objID": "b5465b5d-71f1-452d-98df-d3ac5762fb1d",
-                    "definition": {
-                      "MAIN": {
-                        "DEFAULT": {
-                          "align": "TOP_MID",
-                          "border_color": "#e0e0e0",
-                          "pad_top": 5,
-                          "pad_row": 4
-                        }
-                      }
-                    }
-                  },
-                  "groupIndex": 0,
-                  "options": "Client\nClient Mute\nRouter\nRepeater\nTracker\nSensor\nTAK\nClient Hidden\nLost & Found\nTAK Tracker\nRouter Late",
-                  "optionsType": "translated-literal",
-                  "selected": 0,
-                  "selectedType": "literal",
-                  "direction": "bottom",
-                  "useStaticText": true
-                },
-                {
-                  "objID": "80639964-f78a-4ab8-b941-92c7751b68d3",
-                  "type": "LVGLButtonWidget",
-                  "left": 0,
-                  "top": 0,
-                  "width": 95,
-                  "height": 30,
-                  "customInputs": [],
-                  "customOutputs": [],
-                  "style": {
-                    "objID": "1d7de8ca-5f2e-41a2-a692-2d33cdaad346",
-                    "useStyle": "default",
-                    "conditionalStyles": [],
-                    "childStyles": []
-                  },
-                  "hiddenInEditor": true,
-                  "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "RemoteAdminSaveButton",
-                  "leftUnit": "px",
-                  "topUnit": "px",
-                  "widthUnit": "%",
-                  "heightUnit": "px",
-                  "children": [
-                    {
-                      "objID": "c45672f7-a915-4cb9-adef-6046e6f7aaa1",
-                      "type": "LVGLLabelWidget",
-                      "left": 0,
-                      "top": 0,
-                      "width": 100,
-                      "height": 16,
-                      "customInputs": [],
-                      "customOutputs": [],
-                      "style": {
-                        "objID": "91afdbea-35ab-4138-bf12-3d6a16d5104f",
-                        "useStyle": "default",
-                        "conditionalStyles": [],
-                        "childStyles": []
-                      },
-                      "hiddenInEditor": true,
-                      "timeline": [],
-                      "eventHandlers": [],
-                      "identifier": "RemoteAdminSaveLabel",
-                      "leftUnit": "px",
-                      "topUnit": "px",
-                      "widthUnit": "%",
-                      "heightUnit": "content",
-                      "children": [],
-                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
-                      "hiddenFlag": false,
-                      "hiddenFlagType": "literal",
-                      "clickableFlagType": "literal",
-                      "checkedStateType": "literal",
-                      "disabledStateType": "literal",
-                      "states": "",
-                      "localStyles": {
-                        "objID": "2cda8062-7d4a-4de7-bef8-4066dcaded50",
-                        "definition": {
-                          "MAIN": {
-                            "DISABLED": {
-                              "bg_color": "#000000"
-                            },
-                            "DEFAULT": {
-                              "align": "CENTER"
-                            }
-                          }
-                        }
-                      },
-                      "groupIndex": 0,
-                      "text": "Save",
-                      "textType": "translated-literal",
-                      "longMode": "DOT",
-                      "recolor": false,
-                      "useStaticText": true
-                    }
-                  ],
-                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
-                  "hiddenFlag": false,
-                  "hiddenFlagType": "literal",
-                  "clickableFlag": true,
-                  "clickableFlagType": "literal",
-                  "checkedStateType": "literal",
-                  "disabledState": true,
-                  "disabledStateType": "literal",
-                  "states": "",
-                  "useStyle": "SettingsButtonStyle",
-                  "localStyles": {
-                    "objID": "c8253128-5e70-4718-a7fa-c8bef2d7cbd3",
-                    "definition": {
-                      "MAIN": {
-                        "DEFAULT": {
-                          "align": "TOP_MID",
-                          "shadow_width": 0
-                        },
-                        "PRESSED": {
-                          "bg_color": "#4DB270",
-                          "text_color": "#015114"
-                        },
-                        "DISABLED": {
-                          "text_color": "#808080"
-                        }
-                      }
-                    }
-                  },
-                  "groupIndex": 0
-                },
-                {
-                  "objID": "73bb3224-e2a5-43d7-8fe7-ddc137250a47",
-                  "type": "LVGLButtonWidget",
-                  "left": 0,
-                  "top": 0,
-                  "width": 95,
-                  "height": 30,
-                  "customInputs": [],
-                  "customOutputs": [],
-                  "style": {
-                    "objID": "4959cb2b-8660-47e5-8681-468b59368a75",
-                    "useStyle": "default",
-                    "conditionalStyles": [],
-                    "childStyles": []
-                  },
-                  "hiddenInEditor": true,
-                  "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "RemoteAdminSettingsButton",
-                  "leftUnit": "px",
-                  "topUnit": "px",
-                  "widthUnit": "%",
-                  "heightUnit": "px",
-                  "children": [
-                    {
-                      "objID": "acc2412d-5344-4e82-9453-a434bfe88df5",
-                      "type": "LVGLLabelWidget",
-                      "left": 0,
-                      "top": 0,
-                      "width": 100,
-                      "height": 16,
-                      "customInputs": [],
-                      "customOutputs": [],
-                      "style": {
-                        "objID": "48995504-03b0-4b1e-9d9f-43a7ecacddbd",
-                        "useStyle": "default",
-                        "conditionalStyles": [],
-                        "childStyles": []
-                      },
-                      "hiddenInEditor": true,
-                      "timeline": [],
-                      "eventHandlers": [],
-                      "identifier": "RemoteAdminSettingsLabel",
-                      "leftUnit": "px",
-                      "topUnit": "px",
-                      "widthUnit": "%",
-                      "heightUnit": "content",
-                      "children": [],
-                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
-                      "hiddenFlag": false,
-                      "hiddenFlagType": "literal",
-                      "clickableFlagType": "literal",
-                      "checkedStateType": "literal",
-                      "disabledStateType": "literal",
-                      "states": "",
-                      "localStyles": {
-                        "objID": "657f6ab2-73f1-42c1-84d6-72d9efa42317",
-                        "definition": {
-                          "MAIN": {
-                            "DISABLED": {
-                              "bg_color": "#000000"
-                            },
-                            "DEFAULT": {
-                              "align": "CENTER"
-                            }
-                          }
-                        }
-                      },
-                      "groupIndex": 0,
-                      "text": "Show all settings",
-                      "textType": "translated-literal",
-                      "longMode": "DOT",
-                      "recolor": false,
-                      "useStaticText": true
-                    }
-                  ],
-                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
-                  "hiddenFlag": false,
-                  "hiddenFlagType": "literal",
-                  "clickableFlag": true,
-                  "clickableFlagType": "literal",
-                  "checkedStateType": "literal",
-                  "disabledState": true,
-                  "disabledStateType": "literal",
-                  "states": "",
-                  "useStyle": "SettingsButtonStyle",
-                  "localStyles": {
-                    "objID": "9089b8b5-5369-4a91-bce7-18a9015c9eef",
-                    "definition": {
-                      "MAIN": {
-                        "DEFAULT": {
-                          "align": "TOP_MID",
-                          "shadow_width": 0
-                        },
-                        "PRESSED": {
-                          "bg_color": "#4DB270",
-                          "text_color": "#015114"
-                        },
-                        "DISABLED": {
-                          "text_color": "#808080"
-                        }
-                      }
-                    }
-                  },
-                  "groupIndex": 0
-                },
-                {
-                  "objID": "ed603d86-866d-4b08-a7c4-8d24df5f2672",
-                  "type": "LVGLButtonWidget",
-                  "left": 0,
-                  "top": 0,
-                  "width": 95,
-                  "height": 30,
-                  "customInputs": [],
-                  "customOutputs": [],
-                  "style": {
-                    "objID": "9e484735-9373-4862-ad7f-53de18214732",
-                    "useStyle": "default",
-                    "conditionalStyles": [],
-                    "childStyles": []
-                  },
-                  "hiddenInEditor": true,
-                  "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "RemoteAdminRebootButton",
-                  "leftUnit": "px",
-                  "topUnit": "px",
-                  "widthUnit": "%",
-                  "heightUnit": "px",
-                  "children": [
-                    {
-                      "objID": "e8faa2d1-b9c5-4931-bb37-13170e1c0553",
-                      "type": "LVGLLabelWidget",
-                      "left": 0,
-                      "top": 0,
-                      "width": 100,
-                      "height": 16,
-                      "customInputs": [],
-                      "customOutputs": [],
-                      "style": {
-                        "objID": "10fd3daa-d2a9-4963-becb-16516f55d0b4",
-                        "useStyle": "default",
-                        "conditionalStyles": [],
-                        "childStyles": []
-                      },
-                      "hiddenInEditor": true,
-                      "timeline": [],
-                      "eventHandlers": [],
-                      "identifier": "RemoteAdminRebootLabel",
-                      "leftUnit": "px",
-                      "topUnit": "px",
-                      "widthUnit": "%",
-                      "heightUnit": "content",
-                      "children": [],
-                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
-                      "hiddenFlag": false,
-                      "hiddenFlagType": "literal",
-                      "clickableFlagType": "literal",
-                      "checkedStateType": "literal",
-                      "disabledStateType": "literal",
-                      "states": "",
-                      "localStyles": {
-                        "objID": "f8a688fa-4cf0-4975-97d7-0aadfb1b92be",
-                        "definition": {
-                          "MAIN": {
-                            "DISABLED": {
-                              "bg_color": "#000000"
-                            },
-                            "DEFAULT": {
-                              "align": "CENTER"
-                            }
-                          }
-                        }
-                      },
-                      "groupIndex": 0,
-                      "text": "Reboot",
-                      "textType": "translated-literal",
-                      "longMode": "DOT",
-                      "recolor": false,
-                      "useStaticText": true
-                    }
-                  ],
-                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
-                  "hiddenFlag": false,
-                  "hiddenFlagType": "literal",
-                  "clickableFlag": true,
-                  "clickableFlagType": "literal",
-                  "checkedStateType": "literal",
-                  "disabledState": true,
-                  "disabledStateType": "literal",
-                  "states": "",
-                  "useStyle": "SettingsButtonStyle",
-                  "localStyles": {
-                    "objID": "8d008742-acb4-470b-bde2-95bf400576bc",
-                    "definition": {
-                      "MAIN": {
-                        "DEFAULT": {
-                          "align": "TOP_MID",
-                          "shadow_width": 0
-                        },
-                        "PRESSED": {
-                          "bg_color": "#4DB270",
-                          "text_color": "#015114"
-                        },
-                        "DISABLED": {
-                          "text_color": "#808080"
-                        }
-                      }
-                    }
-                  },
-                  "groupIndex": 0
-                },
-                {
                   "objID": "aca78050-a0b7-41fd-b975-3f8adec95b2f",
                   "type": "LVGLLabelWidget",
                   "left": 0,
@@ -24284,6 +23870,1059 @@
                   "longMode": "WRAP",
                   "recolor": false,
                   "useStaticText": true
+                },
+                {
+                  "objID": "4de6d603-e561-4627-baf7-a7fd8ab00081",
+                  "type": "LVGLPanelWidget",
+                  "left": 0,
+                  "top": 0,
+                  "width": 100,
+                  "height": 0,
+                  "customInputs": [],
+                  "customOutputs": [],
+                  "style": {
+                    "objID": "842b350c-d6be-450e-ae78-12a590fc6c3b",
+                    "useStyle": "default",
+                    "conditionalStyles": [],
+                    "childStyles": []
+                  },
+                  "hiddenInEditor": true,
+                  "timeline": [],
+                  "eventHandlers": [],
+                  "identifier": "RemoteAdminEditPanel",
+                  "leftUnit": "px",
+                  "topUnit": "px",
+                  "widthUnit": "%",
+                  "heightUnit": "content",
+                  "widgetFlags": "GESTURE_BUBBLE|EVENT_BUBBLE|SCROLL_ON_FOCUS",
+                  "hiddenFlag": true,
+                  "hiddenFlagType": "literal",
+                  "clickableFlag": false,
+                  "clickableFlagType": "literal",
+                  "checkedStateType": "literal",
+                  "disabledStateType": "literal",
+                  "states": "",
+                  "localStyles": {
+                    "objID": "0d49755a-fd51-4899-8220-05c5de0e00e9",
+                    "definition": {
+                      "MAIN": {
+                        "DEFAULT": {
+                          "layout": "FLEX",
+                          "flex_flow": "COLUMN",
+                          "flex_cross_place": "CENTER",
+                          "flex_track_place": "CENTER",
+                          "pad_left": 0,
+                          "pad_right": 0,
+                          "pad_top": 0,
+                          "pad_bottom": 0,
+                          "pad_column": 4,
+                          "pad_row": 4,
+                          "bg_opa": 0,
+                          "border_width": 0,
+                          "radius": 0,
+                          "shadow_width": 0
+                        }
+                      }
+                    }
+                  },
+                  "groupIndex": 0,
+                  "children": [
+                    {
+                      "objID": "5507e194-a166-47c9-9ee0-60e581307da9",
+                      "type": "LVGLPanelWidget",
+                      "left": 0,
+                      "top": 0,
+                      "width": 100,
+                      "height": 0,
+                      "customInputs": [],
+                      "customOutputs": [],
+                      "style": {
+                        "objID": "1cbbd9b3-a672-457d-89f5-48026d003096",
+                        "useStyle": "default",
+                        "conditionalStyles": [],
+                        "childStyles": []
+                      },
+                      "hiddenInEditor": true,
+                      "timeline": [],
+                      "eventHandlers": [],
+                      "identifier": "RemoteAdminNameRow",
+                      "leftUnit": "px",
+                      "topUnit": "px",
+                      "widthUnit": "%",
+                      "heightUnit": "content",
+                      "widgetFlags": "GESTURE_BUBBLE|EVENT_BUBBLE|SCROLL_ON_FOCUS",
+                      "hiddenFlag": false,
+                      "hiddenFlagType": "literal",
+                      "clickableFlag": false,
+                      "clickableFlagType": "literal",
+                      "checkedStateType": "literal",
+                      "disabledStateType": "literal",
+                      "states": "",
+                      "localStyles": {
+                        "objID": "1bcb5255-f060-4c31-b849-9d17d5823b4d",
+                        "definition": {
+                          "MAIN": {
+                            "DEFAULT": {
+                              "layout": "FLEX",
+                              "flex_flow": "ROW",
+                              "flex_cross_place": "CENTER",
+                              "flex_track_place": "CENTER",
+                              "pad_left": 0,
+                              "pad_right": 0,
+                              "pad_top": 0,
+                              "pad_bottom": 0,
+                              "pad_column": 4,
+                              "pad_row": 4,
+                              "bg_opa": 0,
+                              "border_width": 0,
+                              "radius": 0,
+                              "shadow_width": 0
+                            }
+                          }
+                        }
+                      },
+                      "groupIndex": 0,
+                      "children": [
+                        {
+                          "objID": "0a7292a4-984b-4add-9c17-676d25fcd04e",
+                          "type": "LVGLTextareaWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 10,
+                          "height": 30,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "86e1d733-daa0-4378-9f5f-ceeb35cd8e24",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminLongNameTextarea",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "px",
+                          "heightUnit": "px",
+                          "children": [],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SNAPPABLE",
+                          "hiddenFlagType": "literal",
+                          "clickableFlag": true,
+                          "clickableFlagType": "literal",
+                          "flagScrollbarMode": "off",
+                          "checkedStateType": "literal",
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "localStyles": {
+                            "objID": "2ab42f24-6091-4121-88aa-ab0e5ffd75e7",
+                            "definition": {
+                              "MAIN": {
+                                "DEFAULT": {
+                                  "pad_top": 2,
+                                  "pad_bottom": 2,
+                                  "align": "DEFAULT",
+                                  "text_align": "LEFT",
+                                  "flex_grow": 1
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0,
+                          "text": "",
+                          "textType": "literal",
+                          "placeholder": "Long name",
+                          "oneLineMode": true,
+                          "passwordMode": false,
+                          "acceptedCharacters": "",
+                          "maxTextLength": 39
+                        },
+                        {
+                          "objID": "f2b4ccf8-12fb-48a7-8b93-e1e49b6db86c",
+                          "type": "LVGLTextareaWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 28,
+                          "height": 30,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "2fec3cf4-c436-43db-b5cd-6bc65f4f962b",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminShortNameTextarea",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "%",
+                          "heightUnit": "px",
+                          "children": [],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SNAPPABLE",
+                          "hiddenFlagType": "literal",
+                          "clickableFlag": true,
+                          "clickableFlagType": "literal",
+                          "flagScrollbarMode": "off",
+                          "checkedStateType": "literal",
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "localStyles": {
+                            "objID": "b780e26b-c08d-4b8e-ae36-b9a4716680b4",
+                            "definition": {
+                              "MAIN": {
+                                "DEFAULT": {
+                                  "pad_top": 2,
+                                  "pad_bottom": 2,
+                                  "align": "DEFAULT",
+                                  "text_align": "LEFT"
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0,
+                          "text": "",
+                          "textType": "literal",
+                          "placeholder": "Short name",
+                          "oneLineMode": true,
+                          "passwordMode": false,
+                          "acceptedCharacters": "",
+                          "maxTextLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "objID": "6ea284cd-be18-4a0f-b398-dc209d35e565",
+                      "type": "LVGLPanelWidget",
+                      "left": 0,
+                      "top": 0,
+                      "width": 100,
+                      "height": 0,
+                      "customInputs": [],
+                      "customOutputs": [],
+                      "style": {
+                        "objID": "ce7caf61-d09b-4cf5-9aef-d86e61109116",
+                        "useStyle": "default",
+                        "conditionalStyles": [],
+                        "childStyles": []
+                      },
+                      "hiddenInEditor": true,
+                      "timeline": [],
+                      "eventHandlers": [],
+                      "identifier": "RemoteAdminRoleRow",
+                      "leftUnit": "px",
+                      "topUnit": "px",
+                      "widthUnit": "%",
+                      "heightUnit": "content",
+                      "widgetFlags": "GESTURE_BUBBLE|EVENT_BUBBLE|SCROLL_ON_FOCUS",
+                      "hiddenFlag": false,
+                      "hiddenFlagType": "literal",
+                      "clickableFlag": false,
+                      "clickableFlagType": "literal",
+                      "checkedStateType": "literal",
+                      "disabledStateType": "literal",
+                      "states": "",
+                      "localStyles": {
+                        "objID": "ed7b52fd-7301-498a-8b88-f92b91bee6a7",
+                        "definition": {
+                          "MAIN": {
+                            "DEFAULT": {
+                              "layout": "FLEX",
+                              "flex_flow": "ROW",
+                              "flex_cross_place": "CENTER",
+                              "flex_track_place": "CENTER",
+                              "pad_left": 0,
+                              "pad_right": 0,
+                              "pad_top": 0,
+                              "pad_bottom": 0,
+                              "pad_column": 4,
+                              "pad_row": 4,
+                              "bg_opa": 0,
+                              "border_width": 0,
+                              "radius": 0,
+                              "shadow_width": 0
+                            }
+                          }
+                        }
+                      },
+                      "groupIndex": 0,
+                      "children": [
+                        {
+                          "objID": "54819d37-426a-45d2-9d06-e95a8fa004bb",
+                          "type": "LVGLDropdownWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 10,
+                          "height": 30,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "2510a249-1526-42d4-9414-85d5cf6f0659",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminRoleDropdown",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "px",
+                          "heightUnit": "px",
+                          "children": [],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
+                          "hiddenFlagType": "literal",
+                          "clickableFlag": true,
+                          "clickableFlagType": "literal",
+                          "checkedStateType": "literal",
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "useStyle": "DropDownStyle",
+                          "localStyles": {
+                            "objID": "b5465b5d-71f1-452d-98df-d3ac5762fb1d",
+                            "definition": {
+                              "MAIN": {
+                                "DEFAULT": {
+                                  "align": "DEFAULT",
+                                  "border_color": "#e0e0e0",
+                                  "pad_top": 5,
+                                  "pad_row": 4,
+                                  "flex_grow": 1
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0,
+                          "options": "Client\nClient Mute\nRouter\nRepeater\nTracker\nSensor\nTAK\nClient Hidden\nLost & Found\nTAK Tracker\nRouter Late",
+                          "optionsType": "translated-literal",
+                          "selected": 0,
+                          "selectedType": "literal",
+                          "direction": "bottom",
+                          "useStaticText": true
+                        },
+                        {
+                          "objID": "80639964-f78a-4ab8-b941-92c7751b68d3",
+                          "type": "LVGLButtonWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 30,
+                          "height": 30,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "1d7de8ca-5f2e-41a2-a692-2d33cdaad346",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminSaveButton",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "%",
+                          "heightUnit": "px",
+                          "children": [
+                            {
+                              "objID": "c45672f7-a915-4cb9-adef-6046e6f7aaa1",
+                              "type": "LVGLLabelWidget",
+                              "left": 0,
+                              "top": 0,
+                              "width": 100,
+                              "height": 16,
+                              "customInputs": [],
+                              "customOutputs": [],
+                              "style": {
+                                "objID": "91afdbea-35ab-4138-bf12-3d6a16d5104f",
+                                "useStyle": "default",
+                                "conditionalStyles": [],
+                                "childStyles": []
+                              },
+                              "hiddenInEditor": true,
+                              "timeline": [],
+                              "eventHandlers": [],
+                              "identifier": "RemoteAdminSaveLabel",
+                              "leftUnit": "px",
+                              "topUnit": "px",
+                              "widthUnit": "%",
+                              "heightUnit": "content",
+                              "children": [],
+                              "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                              "hiddenFlag": false,
+                              "hiddenFlagType": "literal",
+                              "clickableFlagType": "literal",
+                              "checkedStateType": "literal",
+                              "disabledStateType": "literal",
+                              "states": "",
+                              "localStyles": {
+                                "objID": "2cda8062-7d4a-4de7-bef8-4066dcaded50",
+                                "definition": {
+                                  "MAIN": {
+                                    "DISABLED": {
+                                      "bg_color": "#000000"
+                                    },
+                                    "DEFAULT": {
+                                      "align": "CENTER"
+                                    }
+                                  }
+                                }
+                              },
+                              "groupIndex": 0,
+                              "text": "Save",
+                              "textType": "translated-literal",
+                              "longMode": "DOT",
+                              "recolor": false,
+                              "useStaticText": true
+                            }
+                          ],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
+                          "hiddenFlag": false,
+                          "hiddenFlagType": "literal",
+                          "clickableFlag": true,
+                          "clickableFlagType": "literal",
+                          "checkedStateType": "literal",
+                          "disabledState": true,
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "useStyle": "SettingsButtonStyle",
+                          "localStyles": {
+                            "objID": "c8253128-5e70-4718-a7fa-c8bef2d7cbd3",
+                            "definition": {
+                              "MAIN": {
+                                "DEFAULT": {
+                                  "align": "DEFAULT",
+                                  "shadow_width": 0,
+                                  "pad_left": 2,
+                                  "pad_right": 2
+                                },
+                                "PRESSED": {
+                                  "bg_color": "#4DB270",
+                                  "text_color": "#015114"
+                                },
+                                "DISABLED": {
+                                  "text_color": "#808080"
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0
+                        }
+                      ]
+                    },
+                    {
+                      "objID": "5fae5448-ed9d-48eb-b801-ada19249fea9",
+                      "type": "LVGLPanelWidget",
+                      "left": 0,
+                      "top": 0,
+                      "width": 100,
+                      "height": 0,
+                      "customInputs": [],
+                      "customOutputs": [],
+                      "style": {
+                        "objID": "ff7869ce-9e99-4cb5-ba7d-2819e9c8ec73",
+                        "useStyle": "default",
+                        "conditionalStyles": [],
+                        "childStyles": []
+                      },
+                      "hiddenInEditor": true,
+                      "timeline": [],
+                      "eventHandlers": [],
+                      "identifier": "RemoteAdminActionRow",
+                      "leftUnit": "px",
+                      "topUnit": "px",
+                      "widthUnit": "%",
+                      "heightUnit": "content",
+                      "widgetFlags": "GESTURE_BUBBLE|EVENT_BUBBLE|SCROLL_ON_FOCUS",
+                      "hiddenFlag": false,
+                      "hiddenFlagType": "literal",
+                      "clickableFlag": false,
+                      "clickableFlagType": "literal",
+                      "checkedStateType": "literal",
+                      "disabledStateType": "literal",
+                      "states": "",
+                      "localStyles": {
+                        "objID": "79f50ff9-4cc1-4e54-a454-f723cd3a1c91",
+                        "definition": {
+                          "MAIN": {
+                            "DEFAULT": {
+                              "layout": "FLEX",
+                              "flex_flow": "ROW",
+                              "flex_cross_place": "CENTER",
+                              "flex_track_place": "CENTER",
+                              "pad_left": 0,
+                              "pad_right": 0,
+                              "pad_top": 0,
+                              "pad_bottom": 0,
+                              "pad_column": 4,
+                              "pad_row": 4,
+                              "bg_opa": 0,
+                              "border_width": 0,
+                              "radius": 0,
+                              "shadow_width": 0
+                            }
+                          }
+                        }
+                      },
+                      "groupIndex": 0,
+                      "children": [
+                        {
+                          "objID": "73bb3224-e2a5-43d7-8fe7-ddc137250a47",
+                          "type": "LVGLButtonWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 10,
+                          "height": 30,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "4959cb2b-8660-47e5-8681-468b59368a75",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminSettingsButton",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "px",
+                          "heightUnit": "px",
+                          "children": [
+                            {
+                              "objID": "acc2412d-5344-4e82-9453-a434bfe88df5",
+                              "type": "LVGLLabelWidget",
+                              "left": 0,
+                              "top": 0,
+                              "width": 100,
+                              "height": 16,
+                              "customInputs": [],
+                              "customOutputs": [],
+                              "style": {
+                                "objID": "48995504-03b0-4b1e-9d9f-43a7ecacddbd",
+                                "useStyle": "default",
+                                "conditionalStyles": [],
+                                "childStyles": []
+                              },
+                              "hiddenInEditor": true,
+                              "timeline": [],
+                              "eventHandlers": [],
+                              "identifier": "RemoteAdminSettingsLabel",
+                              "leftUnit": "px",
+                              "topUnit": "px",
+                              "widthUnit": "%",
+                              "heightUnit": "content",
+                              "children": [],
+                              "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                              "hiddenFlag": false,
+                              "hiddenFlagType": "literal",
+                              "clickableFlagType": "literal",
+                              "checkedStateType": "literal",
+                              "disabledStateType": "literal",
+                              "states": "",
+                              "localStyles": {
+                                "objID": "657f6ab2-73f1-42c1-84d6-72d9efa42317",
+                                "definition": {
+                                  "MAIN": {
+                                    "DISABLED": {
+                                      "bg_color": "#000000"
+                                    },
+                                    "DEFAULT": {
+                                      "align": "CENTER"
+                                    }
+                                  }
+                                }
+                              },
+                              "groupIndex": 0,
+                              "text": "All settings",
+                              "textType": "translated-literal",
+                              "longMode": "DOT",
+                              "recolor": false,
+                              "useStaticText": true
+                            }
+                          ],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
+                          "hiddenFlag": false,
+                          "hiddenFlagType": "literal",
+                          "clickableFlag": true,
+                          "clickableFlagType": "literal",
+                          "checkedStateType": "literal",
+                          "disabledState": true,
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "useStyle": "SettingsButtonStyle",
+                          "localStyles": {
+                            "objID": "9089b8b5-5369-4a91-bce7-18a9015c9eef",
+                            "definition": {
+                              "MAIN": {
+                                "DEFAULT": {
+                                  "align": "DEFAULT",
+                                  "shadow_width": 0,
+                                  "flex_grow": 1,
+                                  "pad_left": 2,
+                                  "pad_right": 2
+                                },
+                                "PRESSED": {
+                                  "bg_color": "#4DB270",
+                                  "text_color": "#015114"
+                                },
+                                "DISABLED": {
+                                  "text_color": "#808080"
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0
+                        },
+                        {
+                          "objID": "ed603d86-866d-4b08-a7c4-8d24df5f2672",
+                          "type": "LVGLButtonWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 34,
+                          "height": 30,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "9e484735-9373-4862-ad7f-53de18214732",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminRebootButton",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "%",
+                          "heightUnit": "px",
+                          "children": [
+                            {
+                              "objID": "e8faa2d1-b9c5-4931-bb37-13170e1c0553",
+                              "type": "LVGLLabelWidget",
+                              "left": 0,
+                              "top": 0,
+                              "width": 100,
+                              "height": 16,
+                              "customInputs": [],
+                              "customOutputs": [],
+                              "style": {
+                                "objID": "10fd3daa-d2a9-4963-becb-16516f55d0b4",
+                                "useStyle": "default",
+                                "conditionalStyles": [],
+                                "childStyles": []
+                              },
+                              "hiddenInEditor": true,
+                              "timeline": [],
+                              "eventHandlers": [],
+                              "identifier": "RemoteAdminRebootLabel",
+                              "leftUnit": "px",
+                              "topUnit": "px",
+                              "widthUnit": "%",
+                              "heightUnit": "content",
+                              "children": [],
+                              "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                              "hiddenFlag": false,
+                              "hiddenFlagType": "literal",
+                              "clickableFlagType": "literal",
+                              "checkedStateType": "literal",
+                              "disabledStateType": "literal",
+                              "states": "",
+                              "localStyles": {
+                                "objID": "f8a688fa-4cf0-4975-97d7-0aadfb1b92be",
+                                "definition": {
+                                  "MAIN": {
+                                    "DISABLED": {
+                                      "bg_color": "#000000"
+                                    },
+                                    "DEFAULT": {
+                                      "align": "CENTER",
+                                      "text_color": "#C75A4A"
+                                    }
+                                  }
+                                }
+                              },
+                              "groupIndex": 0,
+                              "text": "Reboot",
+                              "textType": "translated-literal",
+                              "longMode": "DOT",
+                              "recolor": false,
+                              "useStaticText": true
+                            }
+                          ],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
+                          "hiddenFlag": false,
+                          "hiddenFlagType": "literal",
+                          "clickableFlag": true,
+                          "clickableFlagType": "literal",
+                          "checkedStateType": "literal",
+                          "disabledState": true,
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "useStyle": "SettingsButtonStyle",
+                          "localStyles": {
+                            "objID": "8d008742-acb4-470b-bde2-95bf400576bc",
+                            "definition": {
+                              "MAIN": {
+                                "DEFAULT": {
+                                  "align": "DEFAULT",
+                                  "shadow_width": 0,
+                                  "border_color": "#C75A4A",
+                                  "border_width": 1,
+                                  "pad_left": 2,
+                                  "pad_right": 2
+                                },
+                                "PRESSED": {
+                                  "bg_color": "#4DB270",
+                                  "text_color": "#015114"
+                                },
+                                "DISABLED": {
+                                  "text_color": "#808080"
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "objID": "2c5171a6-3726-4398-9e08-1e6c6e32b63b",
+              "type": "LVGLPanelWidget",
+              "left": 0,
+              "top": 10,
+              "width": 100,
+              "height": 78,
+              "customInputs": [],
+              "customOutputs": [],
+              "style": {
+                "objID": "2b3ab2d2-20b3-4487-8716-762a3b400758",
+                "useStyle": "default",
+                "conditionalStyles": [],
+                "childStyles": []
+              },
+              "hiddenInEditor": true,
+              "timeline": [],
+              "eventHandlers": [],
+              "identifier": "RemoteAdminSettingsPanel",
+              "leftUnit": "%",
+              "topUnit": "%",
+              "widthUnit": "%",
+              "heightUnit": "%",
+              "widgetFlags": "PRESS_LOCK|CLICK_FOCUSABLE|GESTURE_BUBBLE|SNAPPABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_CHAIN|SCROLLABLE|SCROLL_WITH_ARROW",
+              "hiddenFlag": true,
+              "hiddenFlagType": "literal",
+              "clickableFlag": true,
+              "clickableFlagType": "literal",
+              "checkedStateType": "literal",
+              "disabledStateType": "literal",
+              "states": "",
+              "useStyle": "PanelStyle",
+              "localStyles": {
+                "objID": "62fa55b9-a26f-49c5-ae15-6d21da005f1e",
+                "definition": {
+                  "MAIN": {
+                    "DEFAULT": {
+                      "border_width": 0,
+                      "pad_left": 8,
+                      "pad_row": 4,
+                      "pad_top": 8,
+                      "pad_bottom": 8,
+                      "flex_flow": "COLUMN",
+                      "flex_cross_place": "CENTER",
+                      "pad_right": 14,
+                      "layout": "FLEX"
+                    }
+                  }
+                }
+              },
+              "groupIndex": 0,
+              "children": [
+                {
+                  "objID": "1a8e2259-0dad-4def-a96f-4d21c25064e2",
+                  "type": "LVGLPanelWidget",
+                  "left": 0,
+                  "top": 0,
+                  "width": 100,
+                  "height": 0,
+                  "customInputs": [],
+                  "customOutputs": [],
+                  "style": {
+                    "objID": "14fa255a-c466-4f91-97ba-5c78fe0df1fc",
+                    "useStyle": "default",
+                    "conditionalStyles": [],
+                    "childStyles": []
+                  },
+                  "hiddenInEditor": true,
+                  "timeline": [],
+                  "eventHandlers": [],
+                  "identifier": "RemoteAdminSettingsHeaderRow",
+                  "leftUnit": "px",
+                  "topUnit": "px",
+                  "widthUnit": "%",
+                  "heightUnit": "content",
+                  "widgetFlags": "GESTURE_BUBBLE|EVENT_BUBBLE|SCROLL_ON_FOCUS",
+                  "hiddenFlag": false,
+                  "hiddenFlagType": "literal",
+                  "clickableFlag": false,
+                  "clickableFlagType": "literal",
+                  "checkedStateType": "literal",
+                  "disabledStateType": "literal",
+                  "states": "",
+                  "localStyles": {
+                    "objID": "53640103-a26c-447a-a65a-ff8c00143289",
+                    "definition": {
+                      "MAIN": {
+                        "DEFAULT": {
+                          "layout": "FLEX",
+                          "flex_flow": "ROW",
+                          "flex_cross_place": "CENTER",
+                          "flex_track_place": "CENTER",
+                          "pad_left": 0,
+                          "pad_right": 0,
+                          "pad_top": 0,
+                          "pad_bottom": 0,
+                          "pad_column": 4,
+                          "pad_row": 4,
+                          "bg_opa": 0,
+                          "border_width": 0,
+                          "radius": 0,
+                          "shadow_width": 0
+                        }
+                      }
+                    }
+                  },
+                  "groupIndex": 0,
+                  "children": [
+                    {
+                      "objID": "fe552372-225b-4228-9dac-5b15f96fdb61",
+                      "type": "LVGLButtonWidget",
+                      "left": 0,
+                      "top": 0,
+                      "width": 30,
+                      "height": 30,
+                      "customInputs": [],
+                      "customOutputs": [],
+                      "style": {
+                        "objID": "95cddd16-041c-4679-bd3b-fac92e1c6a22",
+                        "useStyle": "default",
+                        "conditionalStyles": [],
+                        "childStyles": []
+                      },
+                      "hiddenInEditor": true,
+                      "timeline": [],
+                      "eventHandlers": [],
+                      "identifier": "RemoteAdminSettingsBackButton",
+                      "leftUnit": "px",
+                      "topUnit": "px",
+                      "widthUnit": "%",
+                      "heightUnit": "px",
+                      "children": [
+                        {
+                          "objID": "32fef1aa-b28b-4776-ad55-960122bf4871",
+                          "type": "LVGLLabelWidget",
+                          "left": 0,
+                          "top": 0,
+                          "width": 100,
+                          "height": 16,
+                          "customInputs": [],
+                          "customOutputs": [],
+                          "style": {
+                            "objID": "83e7c4a6-d323-4722-acf7-8629ca10d1ee",
+                            "useStyle": "default",
+                            "conditionalStyles": [],
+                            "childStyles": []
+                          },
+                          "hiddenInEditor": true,
+                          "timeline": [],
+                          "eventHandlers": [],
+                          "identifier": "RemoteAdminSettingsBackLabel",
+                          "leftUnit": "px",
+                          "topUnit": "px",
+                          "widthUnit": "%",
+                          "heightUnit": "content",
+                          "children": [],
+                          "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                          "hiddenFlag": false,
+                          "hiddenFlagType": "literal",
+                          "clickableFlagType": "literal",
+                          "checkedStateType": "literal",
+                          "disabledStateType": "literal",
+                          "states": "",
+                          "localStyles": {
+                            "objID": "4c04eaa7-69a8-4681-b627-dd675d027c78",
+                            "definition": {
+                              "MAIN": {
+                                "DISABLED": {
+                                  "bg_color": "#000000"
+                                },
+                                "DEFAULT": {
+                                  "align": "CENTER"
+                                }
+                              }
+                            }
+                          },
+                          "groupIndex": 0,
+                          "text": "Back",
+                          "textType": "translated-literal",
+                          "longMode": "DOT",
+                          "recolor": false,
+                          "useStaticText": true
+                        }
+                      ],
+                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS|SCROLL_WITH_ARROW|SNAPPABLE",
+                      "hiddenFlag": false,
+                      "hiddenFlagType": "literal",
+                      "clickableFlag": true,
+                      "clickableFlagType": "literal",
+                      "checkedStateType": "literal",
+                      "disabledState": false,
+                      "disabledStateType": "literal",
+                      "states": "",
+                      "useStyle": "SettingsButtonStyle",
+                      "localStyles": {
+                        "objID": "d86a377c-23df-438d-a570-9c4acc455aad",
+                        "definition": {
+                          "MAIN": {
+                            "DEFAULT": {
+                              "align": "DEFAULT",
+                              "shadow_width": 0,
+                              "pad_left": 2,
+                              "pad_right": 2
+                            },
+                            "PRESSED": {
+                              "bg_color": "#4DB270",
+                              "text_color": "#015114"
+                            },
+                            "DISABLED": {
+                              "text_color": "#808080"
+                            }
+                          }
+                        }
+                      },
+                      "groupIndex": 0
+                    },
+                    {
+                      "objID": "f00cb52a-6d76-49e2-84ed-207ad3655bb7",
+                      "type": "LVGLLabelWidget",
+                      "left": 0,
+                      "top": 0,
+                      "width": 10,
+                      "height": 20,
+                      "customInputs": [],
+                      "customOutputs": [],
+                      "style": {
+                        "objID": "58a4aa7a-f5c6-42a6-ae6f-7a55cef6688f",
+                        "useStyle": "default",
+                        "conditionalStyles": [],
+                        "childStyles": []
+                      },
+                      "hiddenInEditor": true,
+                      "timeline": [],
+                      "eventHandlers": [],
+                      "identifier": "RemoteAdminSettingsTitleLabel",
+                      "leftUnit": "px",
+                      "topUnit": "px",
+                      "widthUnit": "px",
+                      "heightUnit": "content",
+                      "children": [],
+                      "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
+                      "hiddenFlag": false,
+                      "hiddenFlagType": "literal",
+                      "clickableFlagType": "literal",
+                      "checkedStateType": "literal",
+                      "disabledStateType": "literal",
+                      "states": "",
+                      "localStyles": {
+                        "objID": "3cb7e3d1-87f5-40df-9c55-2ffdf1c4d5aa",
+                        "definition": {
+                          "MAIN": {
+                            "DEFAULT": {
+                              "align": "TOP_LEFT",
+                              "text_align": "LEFT",
+                              "flex_grow": 1
+                            }
+                          }
+                        }
+                      },
+                      "groupIndex": 0,
+                      "text": "",
+                      "textType": "literal",
+                      "longMode": "WRAP",
+                      "recolor": false,
+                      "useStaticText": true
+                    }
+                  ]
+                },
+                {
+                  "objID": "6567303b-9af5-48c7-820c-ed4342baab6a",
+                  "type": "LVGLTableWidget",
+                  "left": 0,
+                  "top": 0,
+                  "width": 100,
+                  "height": 10,
+                  "customInputs": [],
+                  "customOutputs": [],
+                  "style": {
+                    "objID": "da56d229-456a-4f7b-945d-6f0dcea1dd66",
+                    "useStyle": "default",
+                    "conditionalStyles": [],
+                    "childStyles": []
+                  },
+                  "hiddenInEditor": true,
+                  "timeline": [],
+                  "eventHandlers": [],
+                  "identifier": "RemoteAdminSettingsTable",
+                  "leftUnit": "px",
+                  "topUnit": "px",
+                  "widthUnit": "%",
+                  "heightUnit": "px",
+                  "children": [],
+                  "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SNAPPABLE|SCROLLABLE|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_ON_FOCUS",
+                  "hiddenFlagType": "literal",
+                  "clickableFlag": true,
+                  "clickableFlagType": "literal",
+                  "flagScrollbarMode": "auto",
+                  "checkedStateType": "literal",
+                  "disabledStateType": "literal",
+                  "states": "",
+                  "useStyle": "StatisticsTableStyle",
+                  "localStyles": {
+                    "objID": "31fa0821-1b28-468e-9d1e-ff331483eaab",
+                    "definition": {
+                      "ITEMS": {
+                        "DEFAULT": {
+                          "pad_top": 2,
+                          "pad_bottom": 2,
+                          "pad_left": 2,
+                          "pad_right": 2,
+                          "text_align": "LEFT",
+                          "border_width": 0
+                        }
+                      },
+                      "MAIN": {
+                        "DEFAULT": {
+                          "border_width": 0,
+                          "flex_grow": 1,
+                          "pad_left": 0,
+                          "pad_right": 0,
+                          "pad_top": 0,
+                          "pad_bottom": 0
+                        }
+                      }
+                    }
+                  },
+                  "groupIndex": 0
                 }
               ]
             },

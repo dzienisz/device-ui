@@ -221,6 +221,11 @@ bool ViewController::isRemoteAdminSessionValid(uint32_t nodeId) const
     return remoteAdminSession.isValid(nodeId, static_cast<uint32_t>(millis()));
 }
 
+uint32_t ViewController::remoteAdminSessionRemainingMs(uint32_t nodeId, uint32_t nowMs) const
+{
+    return remoteAdminSession.remainingMs(nodeId, nowMs);
+}
+
 /**
  * Request specific device config block
  */
