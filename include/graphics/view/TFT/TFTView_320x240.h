@@ -348,6 +348,10 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     void updateRemoteAdminTarget(void);
     void updateRemoteAdminInfo(void);
     void resetRemoteAdminState(void);
+    void updateRemoteAdminControls(void);
+    void requestRemoteAdminSettingsStep(void);
+    void advanceRemoteAdminSettingsStep(void);
+    void appendRemoteAdminSettingsLine(const char *line);
     void purgeNode(uint32_t nodeNum);
     void removeSpinner(void);
     void *traceRouteNodeCallbackUserData(NodeId id) const;
@@ -517,6 +521,8 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     static void ui_event_remote_admin_to(lv_event_t *e);
     static void ui_event_remote_admin_connect(lv_event_t *e);
     static void ui_event_remote_admin_reboot(lv_event_t *e);
+    static void ui_event_remote_admin_save(lv_event_t *e);
+    static void ui_event_remote_admin_settings(lv_event_t *e);
     static void ui_event_node_details(lv_event_t *e);
     static void ui_event_statistics(lv_event_t *e);
     static void ui_event_packet_log(lv_event_t *e);
@@ -593,21 +599,34 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     static bool screenLocked;                        // screen lock active
     static bool screenUnlockRequest;                 // screen unlock request (via button)
     enum KbdSlide { eKbdHidden, eKbdSliding, eKbdShown };
-    static KbdSlide kbdSlideState;                        // slide state of the on-screen keyboard
-    static int32_t kbdPanelBaseY;                         // messages panel y at rest (INT32_MIN: not captured yet)
-    uint32_t selectedHops;                                // remember selected choice
-    bool chooseNodeSignalScanner;                         // chose a target node for signal scanner
-    bool chooseNodeTraceRoute;                            // chose a target node for trace route
+    static KbdSlide kbdSlideState; // slide state of the on-screen keyboard
+    static int32_t kbdPanelBaseY;  // messages panel y at rest (INT32_MIN: not captured yet)
+    uint32_t selectedHops;         // remember selected choice
+    bool chooseNodeSignalScanner;  // chose a target node for signal scanner
+    bool chooseNodeTraceRoute;     // chose a target node for trace route
     bool chooseNodeRemoteAdmin;    // chose a target node for remote administration
     uint32_t remoteAdminNode = 0;
     uint32_t remoteAdminConnectStartedMs = 0;
     uint32_t remoteAdminRebootArmedMs = 0;
+    uint32_t remoteAdminSaveArmedMs = 0;
     bool remoteAdminConnecting = false;
     bool remoteAdminConnected = false;
     bool remoteAdminRebootConfirmArmed = false;
+    bool remoteAdminSaveConfirmArmed = false;
+    bool remoteAdminHasOwner = false;
+    bool remoteAdminHasDeviceConfig = false;
+    bool remoteAdminHasLoRaConfig = false;
+    bool remoteAdminSettingsReading = false;
+    bool remoteAdminSettingsTimedOut = false;
+    enum class RemoteAdminSettingsStep { None, Device, Position, Power, Network, Display, Bluetooth, Security };
+    RemoteAdminSettingsStep remoteAdminSettingsStep = RemoteAdminSettingsStep::None;
+    uint32_t remoteAdminSettingsStartedMs = 0;
+    meshtastic_User remoteAdminUser{};
+    meshtastic_Config_DeviceConfig remoteAdminDeviceConfig{};
     char remoteAdminOwnerInfo[96]{};
     char remoteAdminDeviceInfo[112]{};
     char remoteAdminLoRaInfo[128]{};
+    char remoteAdminSettingsInfo[512]{};
     char old_val1_scratch[64], old_val2_scratch[64];      // temporary scratch buffers for settings strings
     std::array<lv_obj_t *, c_max_channels> ch_label;      // indexable label list for settings
     meshtastic_Channel *channel_scratch;                  // temporary scratch copy of channel db

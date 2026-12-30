@@ -378,7 +378,8 @@ TFTView_320x240::TFTView_320x240(const DisplayDriverConfig *cfg, DisplayDriver *
     : MeshtasticView(cfg, driver, new ViewController), screensInitialised(false), nodesFiltered(0), nodesChanged(true),
       processingFilter(false), packetLogEnabled(false), detectorRunning(false), cardDetected(false), formatSD(false),
       packetCounter(0), actTime(0), uptime(0), lastHeard(0), hasPosition(false), myLatitude(0), myLongitude(0), scans(0),
-      selectedHops(0), chooseNodeSignalScanner(false), chooseNodeTraceRoute(false), chooseNodeRemoteAdmin(false), qr(nullptr), db{}
+      selectedHops(0), chooseNodeSignalScanner(false), chooseNodeTraceRoute(false), chooseNodeRemoteAdmin(false), qr(nullptr),
+      db{}
 {
     if (cfg)
         navigationScrollbarMode = cfg->navigation().scrollbarMode;
@@ -740,6 +741,8 @@ void TFTView_320x240::init_screens(void)
 
 #ifndef USE_ROUTER_ROLE
     lv_dropdown_set_options(objects.settings_device_role_dropdown,
+                            _("Client\nClient Mute\nTracker\nSensor\nTAK\nClient Hidden\nLost & Found\nTAK Tracker"));
+    lv_dropdown_set_options(objects.remote_admin_role_dropdown,
                             _("Client\nClient Mute\nTracker\nSensor\nTAK\nClient Hidden\nLost & Found\nTAK Tracker"));
 #endif
 
@@ -1531,6 +1534,8 @@ void TFTView_320x240::ui_events_init(void)
     // text area edit-mode tracking (focus-driven, independent from virtual keyboard visibility)
     lv_obj_add_event_cb(objects.settings_user_short_textarea, ui_event_textarea_edit_mode, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(objects.settings_user_long_textarea, ui_event_textarea_edit_mode, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(objects.remote_admin_short_name_textarea, ui_event_textarea_edit_mode, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(objects.remote_admin_long_name_textarea, ui_event_textarea_edit_mode, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(objects.settings_modify_channel_name_textarea, ui_event_textarea_edit_mode, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(objects.settings_modify_channel_psk_textarea, ui_event_textarea_edit_mode, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(objects.nodes_filter_name_area, ui_event_textarea_edit_mode, LV_EVENT_ALL, NULL);
@@ -1707,6 +1712,8 @@ void TFTView_320x240::ui_events_init(void)
     lv_obj_add_event_cb(objects.remote_admin_to_button, ui_event_remote_admin_to, LV_EVENT_CLICKED, 0);
     lv_obj_add_event_cb(objects.remote_admin_connect_button, ui_event_remote_admin_connect, LV_EVENT_CLICKED, 0);
     lv_obj_add_event_cb(objects.remote_admin_reboot_button, ui_event_remote_admin_reboot, LV_EVENT_CLICKED, 0);
+    lv_obj_add_event_cb(objects.remote_admin_save_button, ui_event_remote_admin_save, LV_EVENT_CLICKED, 0);
+    lv_obj_add_event_cb(objects.remote_admin_settings_button, ui_event_remote_admin_settings, LV_EVENT_CLICKED, 0);
 
     // all quick chat buttons
     lv_obj_t *tabs = lv_tabview_get_content(objects.quick_chat_tab_view);
@@ -2782,12 +2789,22 @@ void TFTView_320x240::ui_event_KeyboardButton(lv_event_t *e)
             }
             return; // continue play animation, don't hide keyboard immediately
         case 1:
-            lv_group_focus_obj(objects.settings_user_short_textarea);
-            THIS->showKeyboard(objects.settings_user_short_textarea);
+            if (THIS->activePanel == objects.remote_admin_panel) {
+                lv_group_focus_obj(objects.remote_admin_short_name_textarea);
+                THIS->showKeyboard(objects.remote_admin_short_name_textarea);
+            } else {
+                lv_group_focus_obj(objects.settings_user_short_textarea);
+                THIS->showKeyboard(objects.settings_user_short_textarea);
+            }
             break;
         case 2:
-            lv_group_focus_obj(objects.settings_user_long_textarea);
-            THIS->showKeyboard(objects.settings_user_long_textarea);
+            if (THIS->activePanel == objects.remote_admin_panel) {
+                lv_group_focus_obj(objects.remote_admin_long_name_textarea);
+                THIS->showKeyboard(objects.remote_admin_long_name_textarea);
+            } else {
+                lv_group_focus_obj(objects.settings_user_long_textarea);
+                THIS->showKeyboard(objects.settings_user_long_textarea);
+            }
             break;
         case 3:
             lv_group_focus_obj(objects.settings_modify_channel_name_textarea);
@@ -2865,12 +2882,16 @@ void TFTView_320x240::ui_event_Keyboard(lv_event_t *e)
             break;
         }
         case 39: { // checkmark
-            if (THIS->activePanel == objects.messages_panel) {
+            if (THIS->activePanel == objects.remote_admin_panel) {
+                lv_obj_set_hidden(kb, true);
+                lv_group_focus_obj(objects.remote_admin_save_button);
+            } else if (THIS->activePanel == objects.messages_panel) {
                 THIS->hideKeyboard(objects.messages_panel);
+                lv_group_focus_obj(objects.message_input_area);
             } else {
                 lv_obj_set_hidden(kb, true);
+                lv_group_focus_obj(objects.message_input_area);
             }
-            lv_group_focus_obj(objects.message_input_area);
             break;
         }
         default:
@@ -2967,8 +2988,17 @@ void TFTView_320x240::ui_event_quick_chat_button(lv_event_t *e)
 
 void TFTView_320x240::ui_event_textarea_edit_mode(lv_event_t *e)
 {
-    if (lv_event_get_code(e) == LV_EVENT_FOCUSED && THIS && THIS->defaultPanelGroup)
-        THIS->setInputGroup(THIS->defaultPanelGroup);
+    if (lv_event_get_code(e) == LV_EVENT_FOCUSED && THIS) {
+        if (THIS->defaultPanelGroup)
+            THIS->setInputGroup(THIS->defaultPanelGroup);
+
+        lv_obj_t *target = lv_event_get_target_obj(e);
+        if (THIS->activePanel == objects.remote_admin_panel &&
+            (target == objects.remote_admin_short_name_textarea || target == objects.remote_admin_long_name_textarea)) {
+            lv_obj_set_hidden(objects.keyboard, false);
+            THIS->showKeyboard(target);
+        }
+    }
     TextareaEditContext::handleEvent(e);
 }
 
@@ -4549,17 +4579,120 @@ void TFTView_320x240::updateRemoteAdminTarget(void)
         lv_label_set_text(objects.remote_admin_to_button_label, _("choose target node"));
         lv_obj_add_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
     }
-    if (!remoteAdminConnected) {
+    updateRemoteAdminControls();
+}
+
+void TFTView_320x240::updateRemoteAdminControls(void)
+{
+    if (remoteAdminConnected && !remoteAdminSettingsReading) {
+        lv_obj_remove_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+    } else {
         lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+    }
+
+    if (remoteAdminConnected && remoteAdminHasDeviceConfig && remoteAdminHasLoRaConfig && !remoteAdminSettingsReading &&
+        !remoteAdminSettingsTimedOut) {
+        lv_obj_remove_state(objects.remote_admin_settings_button, LV_STATE_DISABLED);
+    } else {
+        lv_obj_add_state(objects.remote_admin_settings_button, LV_STATE_DISABLED);
+    }
+
+    if (remoteAdminConnected && remoteAdminHasOwner && remoteAdminHasDeviceConfig && !remoteAdminSettingsReading) {
+        lv_obj_remove_state(objects.remote_admin_save_button, LV_STATE_DISABLED);
+    } else {
+        lv_obj_add_state(objects.remote_admin_save_button, LV_STATE_DISABLED);
     }
 }
 
 void TFTView_320x240::updateRemoteAdminInfo(void)
 {
-    char info[352];
-    lv_snprintf(info, sizeof(info), "%s%s%s%s%s", remoteAdminOwnerInfo, remoteAdminOwnerInfo[0] ? "\n" : "",
-                remoteAdminDeviceInfo, remoteAdminDeviceInfo[0] ? "\n" : "", remoteAdminLoRaInfo);
+    char info[896];
+    lv_snprintf(info, sizeof(info), "%s%s%s%s%s%s%s", remoteAdminOwnerInfo, remoteAdminOwnerInfo[0] ? "\n" : "",
+                remoteAdminDeviceInfo, remoteAdminDeviceInfo[0] ? "\n" : "", remoteAdminLoRaInfo,
+                remoteAdminLoRaInfo[0] && remoteAdminSettingsInfo[0] ? "\n" : "", remoteAdminSettingsInfo);
     lv_label_set_text(objects.remote_admin_info_label, info);
+}
+
+void TFTView_320x240::appendRemoteAdminSettingsLine(const char *line)
+{
+    const size_t used = std::strlen(remoteAdminSettingsInfo);
+    if (used >= sizeof(remoteAdminSettingsInfo)) {
+        return;
+    }
+    lv_snprintf(remoteAdminSettingsInfo + used, sizeof(remoteAdminSettingsInfo) - used, "%s%s", used ? "\n" : "", line);
+    updateRemoteAdminInfo();
+}
+
+void TFTView_320x240::requestRemoteAdminSettingsStep(void)
+{
+    if (!remoteAdminSettingsReading || !remoteAdminNode) {
+        return;
+    }
+
+    remoteAdminSettingsStartedMs = static_cast<uint32_t>(millis());
+    lv_label_set_text(objects.remote_admin_status_label, _("Reading settings..."));
+    switch (remoteAdminSettingsStep) {
+    case RemoteAdminSettingsStep::Device:
+        controller->requestDeviceConfig(remoteAdminNode);
+        break;
+    case RemoteAdminSettingsStep::Position:
+        controller->requestPositionConfig(remoteAdminNode);
+        break;
+    case RemoteAdminSettingsStep::Power:
+        controller->requestPowerConfig(remoteAdminNode);
+        break;
+    case RemoteAdminSettingsStep::Network:
+        controller->requestNetworkConfig(remoteAdminNode);
+        break;
+    case RemoteAdminSettingsStep::Display:
+        controller->requestDisplayConfig(remoteAdminNode);
+        break;
+    case RemoteAdminSettingsStep::Bluetooth:
+        controller->requestBluetoothConfig(remoteAdminNode);
+        break;
+    case RemoteAdminSettingsStep::Security:
+        controller->requestSecurityConfig(remoteAdminNode);
+        break;
+    case RemoteAdminSettingsStep::None:
+        remoteAdminSettingsReading = false;
+        updateRemoteAdminControls();
+        break;
+    }
+}
+
+void TFTView_320x240::advanceRemoteAdminSettingsStep(void)
+{
+    switch (remoteAdminSettingsStep) {
+    case RemoteAdminSettingsStep::Device:
+        remoteAdminSettingsStep = RemoteAdminSettingsStep::Position;
+        break;
+    case RemoteAdminSettingsStep::Position:
+        remoteAdminSettingsStep = RemoteAdminSettingsStep::Power;
+        break;
+    case RemoteAdminSettingsStep::Power:
+        remoteAdminSettingsStep = RemoteAdminSettingsStep::Network;
+        break;
+    case RemoteAdminSettingsStep::Network:
+        remoteAdminSettingsStep = RemoteAdminSettingsStep::Display;
+        break;
+    case RemoteAdminSettingsStep::Display:
+        remoteAdminSettingsStep = RemoteAdminSettingsStep::Bluetooth;
+        break;
+    case RemoteAdminSettingsStep::Bluetooth:
+        remoteAdminSettingsStep = RemoteAdminSettingsStep::Security;
+        break;
+    case RemoteAdminSettingsStep::Security:
+        remoteAdminSettingsStep = RemoteAdminSettingsStep::None;
+        remoteAdminSettingsReading = false;
+        lv_label_set_text(objects.remote_admin_status_label, _("Settings loaded"));
+        updateRemoteAdminControls();
+        return;
+    case RemoteAdminSettingsStep::None:
+        remoteAdminSettingsReading = false;
+        updateRemoteAdminControls();
+        return;
+    }
+    requestRemoteAdminSettingsStep();
 }
 
 void TFTView_320x240::resetRemoteAdminState(void)
@@ -4567,16 +4700,34 @@ void TFTView_320x240::resetRemoteAdminState(void)
     remoteAdminNode = 0;
     remoteAdminConnectStartedMs = 0;
     remoteAdminRebootArmedMs = 0;
+    remoteAdminSaveArmedMs = 0;
     remoteAdminConnecting = false;
     remoteAdminConnected = false;
     remoteAdminRebootConfirmArmed = false;
+    remoteAdminSaveConfirmArmed = false;
+    remoteAdminHasOwner = false;
+    remoteAdminHasDeviceConfig = false;
+    remoteAdminHasLoRaConfig = false;
+    remoteAdminSettingsReading = false;
+    remoteAdminSettingsTimedOut = false;
+    remoteAdminSettingsStep = RemoteAdminSettingsStep::None;
+    remoteAdminSettingsStartedMs = 0;
+    remoteAdminUser = meshtastic_User_init_zero;
+    remoteAdminDeviceConfig = meshtastic_Config_DeviceConfig_init_zero;
     remoteAdminOwnerInfo[0] = '\0';
     remoteAdminDeviceInfo[0] = '\0';
     remoteAdminLoRaInfo[0] = '\0';
+    remoteAdminSettingsInfo[0] = '\0';
+    lv_textarea_set_text(objects.remote_admin_long_name_textarea, "");
+    lv_textarea_set_text(objects.remote_admin_short_name_textarea, "");
+    lv_dropdown_set_selected(objects.remote_admin_role_dropdown, 0);
     updateRemoteAdminInfo();
     lv_label_set_text(objects.remote_admin_status_label, "");
     lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+    lv_label_set_text(objects.remote_admin_save_label, _("Save"));
     lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+    lv_obj_add_state(objects.remote_admin_save_button, LV_STATE_DISABLED);
+    lv_obj_add_state(objects.remote_admin_settings_button, LV_STATE_DISABLED);
 }
 
 void TFTView_320x240::ui_event_remote_admin_connect(lv_event_t *e)
@@ -4596,6 +4747,116 @@ void TFTView_320x240::ui_event_remote_admin_connect(lv_event_t *e)
     THIS->controller->requestOwner(THIS->remoteAdminNode);
     THIS->controller->requestDeviceMetadata(THIS->remoteAdminNode);
     THIS->controller->requestLoRaConfig(THIS->remoteAdminNode);
+    THIS->controller->requestDeviceConfig(THIS->remoteAdminNode);
+}
+
+void TFTView_320x240::ui_event_remote_admin_settings(lv_event_t *e)
+{
+    if (!THIS->remoteAdminConnected || !THIS->remoteAdminNode || !THIS->remoteAdminHasDeviceConfig ||
+        !THIS->remoteAdminHasLoRaConfig || THIS->remoteAdminSettingsReading || THIS->remoteAdminSettingsTimedOut) {
+        return;
+    }
+
+    THIS->remoteAdminSettingsInfo[0] = '\0';
+    THIS->remoteAdminSettingsReading = true;
+    THIS->remoteAdminSettingsTimedOut = false;
+    THIS->remoteAdminSettingsStep = RemoteAdminSettingsStep::Device;
+    THIS->updateRemoteAdminInfo();
+    THIS->updateRemoteAdminControls();
+    THIS->requestRemoteAdminSettingsStep();
+}
+
+void TFTView_320x240::ui_event_remote_admin_save(lv_event_t *e)
+{
+    if (!THIS->remoteAdminNode || !THIS->remoteAdminHasOwner || !THIS->remoteAdminHasDeviceConfig ||
+        !THIS->remoteAdminConnected || THIS->remoteAdminSettingsReading) {
+        return;
+    }
+
+    if (!THIS->controller->isRemoteAdminSessionValid(THIS->remoteAdminNode)) {
+        THIS->remoteAdminConnected = false;
+        THIS->remoteAdminSettingsReading = false;
+        THIS->remoteAdminSettingsTimedOut = true;
+        THIS->remoteAdminSettingsStep = RemoteAdminSettingsStep::None;
+        THIS->remoteAdminSaveConfirmArmed = false;
+        lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+        lv_label_set_text(objects.remote_admin_status_label, _("Session expired, press Connect again"));
+        THIS->updateRemoteAdminControls();
+        return;
+    }
+
+    const char *longName = lv_textarea_get_text(objects.remote_admin_long_name_textarea);
+    const char *shortName = lv_textarea_get_text(objects.remote_admin_short_name_textarea);
+    if (!longName[0] || !shortName[0]) {
+        THIS->remoteAdminSaveConfirmArmed = false;
+        lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+        lv_label_set_text(objects.remote_admin_status_label, _("Long and short names cannot be empty"));
+        return;
+    }
+    if (std::strlen(shortName) >= sizeof(THIS->remoteAdminUser.short_name)) {
+        THIS->remoteAdminSaveConfirmArmed = false;
+        lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+        lv_label_set_text(objects.remote_admin_status_label, _("Short name must be at most 4 bytes"));
+        return;
+    }
+
+    const bool namesChanged = std::strcmp(longName, THIS->remoteAdminUser.long_name) != 0 ||
+                              std::strcmp(shortName, THIS->remoteAdminUser.short_name) != 0;
+    const meshtastic_Config_DeviceConfig_Role role = THIS->val2role(lv_dropdown_get_selected(objects.remote_admin_role_dropdown));
+    const bool roleChanged = role != THIS->remoteAdminDeviceConfig.role;
+    if (!namesChanged && !roleChanged) {
+        THIS->remoteAdminSaveConfirmArmed = false;
+        lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+        lv_label_set_text(objects.remote_admin_status_label, _("Nothing changed"));
+        return;
+    }
+
+    const uint32_t nowMs = static_cast<uint32_t>(millis());
+    if (roleChanged &&
+        (!THIS->remoteAdminSaveConfirmArmed || static_cast<uint32_t>(nowMs - THIS->remoteAdminSaveArmedMs) >= 10 * 1000)) {
+        THIS->remoteAdminSaveConfirmArmed = true;
+        THIS->remoteAdminSaveArmedMs = nowMs;
+        lv_label_set_text(objects.remote_admin_save_label, _("Confirm save? (reboots)"));
+        return;
+    }
+
+    THIS->remoteAdminSaveConfirmArmed = false;
+    lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+    if (objects.keyboard && !lv_obj_is_hidden(objects.keyboard)) {
+        THIS->hideKeyboard(objects.remote_admin_panel);
+    }
+
+    if (namesChanged) {
+        meshtastic_User updatedUser = THIS->remoteAdminUser;
+        std::snprintf(updatedUser.long_name, sizeof(updatedUser.long_name), "%s", longName);
+        std::snprintf(updatedUser.short_name, sizeof(updatedUser.short_name), "%s", shortName);
+        if (!THIS->controller->sendConfig(updatedUser, THIS->remoteAdminNode)) {
+            lv_label_set_text(objects.remote_admin_status_label, _("Could not save remote owner name"));
+            return;
+        }
+        THIS->remoteAdminUser = updatedUser;
+        lv_snprintf(THIS->remoteAdminOwnerInfo, sizeof(THIS->remoteAdminOwnerInfo), _("Owner: %s (%s)"),
+                    THIS->remoteAdminUser.long_name, THIS->remoteAdminUser.short_name);
+        THIS->updateRemoteAdminInfo();
+    }
+
+    if (roleChanged) {
+        meshtastic_Config_DeviceConfig updatedDevice = THIS->remoteAdminDeviceConfig;
+        updatedDevice.role = role;
+        meshtastic_Config_DeviceConfig deviceToSend = updatedDevice;
+        if (!THIS->controller->sendConfig(std::move(deviceToSend), THIS->remoteAdminNode)) {
+            lv_label_set_text(objects.remote_admin_status_label, _("Could not save remote role"));
+            return;
+        }
+        THIS->remoteAdminDeviceConfig = updatedDevice;
+        THIS->remoteAdminConnected = false;
+        THIS->remoteAdminNode = 0;
+        THIS->updateRemoteAdminControls();
+        lv_label_set_text(objects.remote_admin_status_label, _("Saved, node rebooting"));
+        return;
+    }
+
+    lv_label_set_text(objects.remote_admin_status_label, _("Saved"));
 }
 
 void TFTView_320x240::ui_event_remote_admin_reboot(lv_event_t *e)
@@ -6941,7 +7202,8 @@ void TFTView_320x240::onTracerouteCallback(const ResponseHandler::Request &req, 
 void TFTView_320x240::handleResponse(uint32_t from, const uint32_t id, const meshtastic_Routing &routing,
                                      const meshtastic_MeshPacket &p)
 {
-    if (remoteAdminNode && from == remoteAdminNode && routing.which_variant == meshtastic_Routing_error_reason_tag) {
+    if (remoteAdminNode && from == remoteAdminNode && routing.which_variant == meshtastic_Routing_error_reason_tag &&
+        routing.error_reason != meshtastic_Routing_Error_NONE) {
         if (routing.error_reason == meshtastic_Routing_Error_ADMIN_PUBLIC_KEY_UNAUTHORIZED ||
             routing.error_reason == meshtastic_Routing_Error_NOT_AUTHORIZED ||
             routing.error_reason == meshtastic_Routing_Error_PKI_UNKNOWN_PUBKEY ||
@@ -6961,7 +7223,20 @@ void TFTView_320x240::handleResponse(uint32_t from, const uint32_t id, const mes
             lv_label_set_text(objects.remote_admin_status_label, _("Session expired, press Connect again"));
             lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
             lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+        } else {
+            remoteAdminConnecting = false;
+            remoteAdminConnected = false;
+            remoteAdminRebootConfirmArmed = false;
+            lv_label_set_text(objects.remote_admin_status_label, _("Remote request failed"));
+            lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+            lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
         }
+        remoteAdminSettingsReading = false;
+        remoteAdminSettingsTimedOut = true;
+        remoteAdminSettingsStep = RemoteAdminSettingsStep::None;
+        remoteAdminSaveConfirmArmed = false;
+        lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+        updateRemoteAdminControls();
     }
 
     ResponseHandler::Request req{};
@@ -7095,11 +7370,16 @@ void TFTView_320x240::handleRemoteAdminResponse(uint32_t from, const meshtastic_
 
     remoteAdminConnecting = false;
     remoteAdminConnected = true;
-    lv_label_set_text(objects.remote_admin_status_label, _("Connected"));
-    lv_obj_remove_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+    if (!remoteAdminSettingsReading) {
+        lv_label_set_text(objects.remote_admin_status_label, _("Connected"));
+    }
 
     switch (admin.which_payload_variant) {
     case meshtastic_AdminMessage_get_owner_response_tag:
+        remoteAdminUser = admin.get_owner_response;
+        remoteAdminHasOwner = true;
+        lv_textarea_set_text(objects.remote_admin_long_name_textarea, remoteAdminUser.long_name);
+        lv_textarea_set_text(objects.remote_admin_short_name_textarea, remoteAdminUser.short_name);
         lv_snprintf(remoteAdminOwnerInfo, sizeof(remoteAdminOwnerInfo), _("Owner: %s (%s)"), admin.get_owner_response.long_name,
                     admin.get_owner_response.short_name);
         break;
@@ -7111,17 +7391,134 @@ void TFTView_320x240::handleRemoteAdminResponse(uint32_t from, const meshtastic_
         break;
     case meshtastic_AdminMessage_get_config_response_tag: {
         const meshtastic_Config &config = admin.get_config_response;
-        if (config.which_payload_variant == meshtastic_Config_lora_tag) {
+        if (config.which_payload_variant == meshtastic_Config_device_tag) {
+            const bool wasReceived = remoteAdminHasDeviceConfig;
+            const meshtastic_Config_DeviceConfig &device = config.payload_variant.device;
+            remoteAdminDeviceConfig = device;
+            remoteAdminHasDeviceConfig = true;
+            if (!wasReceived) {
+                lv_dropdown_set_selected(objects.remote_admin_role_dropdown, role2val(device.role));
+            }
+            if (remoteAdminSettingsReading && remoteAdminSettingsStep == RemoteAdminSettingsStep::Device) {
+                const uint32_t selectedRole = lv_dropdown_get_selected(objects.remote_admin_role_dropdown);
+                lv_dropdown_set_selected(objects.remote_admin_role_dropdown, role2val(device.role));
+                char roleName[32]{};
+                lv_dropdown_get_selected_str(objects.remote_admin_role_dropdown, roleName, sizeof(roleName));
+                lv_dropdown_set_selected(objects.remote_admin_role_dropdown, selectedRole);
+
+                const char *rebroadcastMode = _("Unknown");
+                switch (device.rebroadcast_mode) {
+                case meshtastic_Config_DeviceConfig_RebroadcastMode_ALL:
+                    rebroadcastMode = _("All");
+                    break;
+                case meshtastic_Config_DeviceConfig_RebroadcastMode_ALL_SKIP_DECODING:
+                    rebroadcastMode = _("All (skip decoding)");
+                    break;
+                case meshtastic_Config_DeviceConfig_RebroadcastMode_LOCAL_ONLY:
+                    rebroadcastMode = _("Local only");
+                    break;
+                case meshtastic_Config_DeviceConfig_RebroadcastMode_KNOWN_ONLY:
+                    rebroadcastMode = _("Known only");
+                    break;
+                case meshtastic_Config_DeviceConfig_RebroadcastMode_NONE:
+                    rebroadcastMode = _("None");
+                    break;
+                case meshtastic_Config_DeviceConfig_RebroadcastMode_CORE_PORTNUMS_ONLY:
+                    rebroadcastMode = _("Core portnums only");
+                    break;
+                }
+
+                char line[160];
+                lv_snprintf(line, sizeof(line), _("Device: role %s, rebroadcast %s, node info %u s"), roleName, rebroadcastMode,
+                            static_cast<unsigned>(device.node_info_broadcast_secs));
+                appendRemoteAdminSettingsLine(line);
+                advanceRemoteAdminSettingsStep();
+            }
+        } else if (config.which_payload_variant == meshtastic_Config_position_tag && remoteAdminSettingsReading &&
+                   remoteAdminSettingsStep == RemoteAdminSettingsStep::Position) {
+            const meshtastic_Config_PositionConfig &position = config.payload_variant.position;
+            const char *gpsMode = _("Unknown");
+            switch (position.gps_mode) {
+            case meshtastic_Config_PositionConfig_GpsMode_DISABLED:
+                gpsMode = _("Disabled");
+                break;
+            case meshtastic_Config_PositionConfig_GpsMode_ENABLED:
+                gpsMode = _("Enabled");
+                break;
+            case meshtastic_Config_PositionConfig_GpsMode_NOT_PRESENT:
+                gpsMode = _("Not present");
+                break;
+            }
+            char line[160];
+            lv_snprintf(line, sizeof(line), _("Position: fixed %s, GPS mode %s, broadcast %u s"),
+                        position.fixed_position ? _("yes") : _("no"), gpsMode,
+                        static_cast<unsigned>(position.position_broadcast_secs));
+            appendRemoteAdminSettingsLine(line);
+            advanceRemoteAdminSettingsStep();
+        } else if (config.which_payload_variant == meshtastic_Config_power_tag && remoteAdminSettingsReading &&
+                   remoteAdminSettingsStep == RemoteAdminSettingsStep::Power) {
+            const meshtastic_Config_PowerConfig &power = config.payload_variant.power;
+            char line[96];
+            lv_snprintf(line, sizeof(line), _("Power: power saving %s"), power.is_power_saving ? _("on") : _("off"));
+            appendRemoteAdminSettingsLine(line);
+            advanceRemoteAdminSettingsStep();
+        } else if (config.which_payload_variant == meshtastic_Config_network_tag && remoteAdminSettingsReading &&
+                   remoteAdminSettingsStep == RemoteAdminSettingsStep::Network) {
+            const meshtastic_Config_NetworkConfig &network = config.payload_variant.network;
+            char line[128];
+            lv_snprintf(line, sizeof(line), _("Network: Wi-Fi %s, SSID %s"), network.wifi_enabled ? _("on") : _("off"),
+                        network.wifi_ssid);
+            appendRemoteAdminSettingsLine(line);
+            advanceRemoteAdminSettingsStep();
+        } else if (config.which_payload_variant == meshtastic_Config_display_tag && remoteAdminSettingsReading &&
+                   remoteAdminSettingsStep == RemoteAdminSettingsStep::Display) {
+            const meshtastic_Config_DisplayConfig &display = config.payload_variant.display;
+            char line[96];
+            lv_snprintf(line, sizeof(line), _("Display: screen on %u s"), static_cast<unsigned>(display.screen_on_secs));
+            appendRemoteAdminSettingsLine(line);
+            advanceRemoteAdminSettingsStep();
+        } else if (config.which_payload_variant == meshtastic_Config_bluetooth_tag && remoteAdminSettingsReading &&
+                   remoteAdminSettingsStep == RemoteAdminSettingsStep::Bluetooth) {
+            const meshtastic_Config_BluetoothConfig &bluetooth = config.payload_variant.bluetooth;
+            const char *pairingMode = _("Unknown");
+            switch (bluetooth.mode) {
+            case meshtastic_Config_BluetoothConfig_PairingMode_RANDOM_PIN:
+                pairingMode = _("Random PIN");
+                break;
+            case meshtastic_Config_BluetoothConfig_PairingMode_FIXED_PIN:
+                pairingMode = _("Fixed PIN");
+                break;
+            case meshtastic_Config_BluetoothConfig_PairingMode_NO_PIN:
+                pairingMode = _("No PIN");
+                break;
+            }
+            char line[96];
+            lv_snprintf(line, sizeof(line), _("Bluetooth: %s, mode %s"), bluetooth.enabled ? _("enabled") : _("disabled"),
+                        pairingMode);
+            appendRemoteAdminSettingsLine(line);
+            advanceRemoteAdminSettingsStep();
+        } else if (config.which_payload_variant == meshtastic_Config_security_tag && remoteAdminSettingsReading &&
+                   remoteAdminSettingsStep == RemoteAdminSettingsStep::Security) {
+            const meshtastic_Config_SecurityConfig &security = config.payload_variant.security;
+            char line[160];
+            lv_snprintf(line, sizeof(line), _("Security: %u admin keys, managed %s, serial %s, debug logs %s"),
+                        static_cast<unsigned>(security.admin_key_count), security.is_managed ? _("yes") : _("no"),
+                        security.serial_enabled ? _("on") : _("off"), security.debug_log_api_enabled ? _("on") : _("off"));
+            appendRemoteAdminSettingsLine(line);
+            advanceRemoteAdminSettingsStep();
+        } else if (config.which_payload_variant == meshtastic_Config_lora_tag) {
             const meshtastic_Config_LoRaConfig &lora = config.payload_variant.lora;
             lv_snprintf(remoteAdminLoRaInfo, sizeof(remoteAdminLoRaInfo), _("LoRa region: %s, modem preset: %s, use preset: %s"),
                         LoRaPresets::loRaRegionToString(lora.region), LoRaPresets::modemPresetToString(lora.modem_preset),
                         lora.use_preset ? _("yes") : _("no"));
+            remoteAdminHasLoRaConfig = true;
         }
         break;
     }
     default:
         break;
     }
+    updateRemoteAdminControls();
     updateRemoteAdminInfo();
 }
 
@@ -9412,6 +9809,17 @@ void TFTView_320x240::task_handler(void)
             if (remoteAdminRebootConfirmArmed && static_cast<uint32_t>(nowMs - remoteAdminRebootArmedMs) >= 10 * 1000) {
                 remoteAdminRebootConfirmArmed = false;
                 lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+            }
+            if (remoteAdminSaveConfirmArmed && static_cast<uint32_t>(nowMs - remoteAdminSaveArmedMs) >= 10 * 1000) {
+                remoteAdminSaveConfirmArmed = false;
+                lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+            }
+            if (remoteAdminSettingsReading && static_cast<uint32_t>(nowMs - remoteAdminSettingsStartedMs) >= 30 * 1000) {
+                remoteAdminSettingsReading = false;
+                remoteAdminSettingsTimedOut = true;
+                remoteAdminSettingsStep = RemoteAdminSettingsStep::None;
+                lv_label_set_text(objects.remote_admin_status_label, _("No response from node"));
+                updateRemoteAdminControls();
             }
 
             if (curtime - lastrun5 >= 5) { // call every 5s

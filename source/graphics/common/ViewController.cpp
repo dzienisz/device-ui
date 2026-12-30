@@ -189,6 +189,11 @@ uint32_t ViewController::requestBluetoothConfig(uint32_t nodeId)
     return requestConfig(meshtastic_AdminMessage_ConfigType_BLUETOOTH_CONFIG, nodeId ? nodeId : myNodeNum);
 }
 
+uint32_t ViewController::requestSecurityConfig(uint32_t nodeId)
+{
+    return requestConfig(meshtastic_AdminMessage_ConfigType_SECURITY_CONFIG, nodeId ? nodeId : myNodeNum);
+}
+
 uint32_t ViewController::requestRingtone(uint32_t nodeId)
 {
     return sendAdminMessage(meshtastic_AdminMessage{.which_payload_variant = meshtastic_AdminMessage_get_ringtone_request_tag,
@@ -209,6 +214,11 @@ bool ViewController::requestDeviceMetadata(uint32_t nodeId)
         meshtastic_AdminMessage{.which_payload_variant = meshtastic_AdminMessage_get_device_metadata_request_tag,
                                 .get_device_metadata_request = true},
         nodeId ? nodeId : myNodeNum);
+}
+
+bool ViewController::isRemoteAdminSessionValid(uint32_t nodeId) const
+{
+    return remoteAdminSession.isValid(nodeId, static_cast<uint32_t>(millis()));
 }
 
 /**

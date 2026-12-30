@@ -32,9 +32,11 @@ class ViewController
     virtual uint32_t requestDisplayConfig(uint32_t nodeId = 0);
     virtual uint32_t requestLoRaConfig(uint32_t nodeId = 0);
     virtual uint32_t requestBluetoothConfig(uint32_t nodeId = 0);
+    virtual uint32_t requestSecurityConfig(uint32_t nodeId = 0);
     virtual uint32_t requestRingtone(uint32_t nodeId = 0);
     virtual bool requestOwner(uint32_t nodeId = 0);
     virtual bool requestDeviceMetadata(uint32_t nodeId = 0);
+    bool isRemoteAdminSessionValid(uint32_t nodeId) const;
     // request WLAN/BT/MQTT connection status
     virtual bool requestDeviceConnectionStatus(void);
 

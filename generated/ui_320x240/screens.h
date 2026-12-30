@@ -556,9 +556,16 @@ typedef struct _objects_t {
     lv_obj_t *remote_admin_to_button_label;
     lv_obj_t *remote_admin_connect_button;
     lv_obj_t *remote_admin_connect_label;
+    lv_obj_t *remote_admin_status_label;
+    lv_obj_t *remote_admin_long_name_textarea;
+    lv_obj_t *remote_admin_short_name_textarea;
+    lv_obj_t *remote_admin_role_dropdown;
+    lv_obj_t *remote_admin_save_button;
+    lv_obj_t *remote_admin_save_label;
+    lv_obj_t *remote_admin_settings_button;
+    lv_obj_t *remote_admin_settings_label;
     lv_obj_t *remote_admin_reboot_button;
     lv_obj_t *remote_admin_reboot_label;
-    lv_obj_t *remote_admin_status_label;
     lv_obj_t *remote_admin_info_label;
     lv_obj_t *node_details_panel;
     lv_obj_t *details_panel;
