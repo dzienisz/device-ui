@@ -4551,6 +4551,9 @@ void TFTView_320x240::ui_event_trace_route_to(lv_event_t *e)
 
 void TFTView_320x240::ui_event_remote_admin(lv_event_t *e)
 {
+    if (!THIS->remoteAdminRoleEditable) {
+        lv_obj_add_state(objects.remote_admin_role_dropdown, LV_STATE_DISABLED);
+    }
     THIS->updateRemoteAdminTarget();
     THIS->ui_set_active(objects.settings_button, objects.remote_admin_panel, objects.top_remote_admin_panel);
 }
@@ -4707,6 +4710,8 @@ void TFTView_320x240::resetRemoteAdminState(void)
     remoteAdminSaveConfirmArmed = false;
     remoteAdminHasOwner = false;
     remoteAdminHasDeviceConfig = false;
+    remoteAdminRoleEditable = false;
+    remoteAdminRoleIndex = 0;
     remoteAdminHasLoRaConfig = false;
     remoteAdminSettingsReading = false;
     remoteAdminSettingsTimedOut = false;
@@ -4721,6 +4726,7 @@ void TFTView_320x240::resetRemoteAdminState(void)
     lv_textarea_set_text(objects.remote_admin_long_name_textarea, "");
     lv_textarea_set_text(objects.remote_admin_short_name_textarea, "");
     lv_dropdown_set_selected(objects.remote_admin_role_dropdown, 0);
+    lv_obj_add_state(objects.remote_admin_role_dropdown, LV_STATE_DISABLED);
     updateRemoteAdminInfo();
     lv_label_set_text(objects.remote_admin_status_label, "");
     lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
@@ -4802,8 +4808,9 @@ void TFTView_320x240::ui_event_remote_admin_save(lv_event_t *e)
 
     const bool namesChanged = std::strcmp(longName, THIS->remoteAdminUser.long_name) != 0 ||
                               std::strcmp(shortName, THIS->remoteAdminUser.short_name) != 0;
-    const meshtastic_Config_DeviceConfig_Role role = THIS->val2role(lv_dropdown_get_selected(objects.remote_admin_role_dropdown));
-    const bool roleChanged = role != THIS->remoteAdminDeviceConfig.role;
+    const uint32_t selectedRole = lv_dropdown_get_selected(objects.remote_admin_role_dropdown);
+    const meshtastic_Config_DeviceConfig_Role role = THIS->val2role(selectedRole);
+    const bool roleChanged = THIS->remoteAdminRoleEditable && selectedRole != THIS->remoteAdminRoleIndex;
     if (!namesChanged && !roleChanged) {
         THIS->remoteAdminSaveConfirmArmed = false;
         lv_label_set_text(objects.remote_admin_save_label, _("Save"));
@@ -7396,15 +7403,27 @@ void TFTView_320x240::handleRemoteAdminResponse(uint32_t from, const meshtastic_
             const meshtastic_Config_DeviceConfig &device = config.payload_variant.device;
             remoteAdminDeviceConfig = device;
             remoteAdminHasDeviceConfig = true;
-            if (!wasReceived) {
-                lv_dropdown_set_selected(objects.remote_admin_role_dropdown, role2val(device.role));
+            remoteAdminRoleIndex = role2val(device.role);
+            remoteAdminRoleEditable = val2role(remoteAdminRoleIndex) == device.role;
+            if (remoteAdminRoleEditable) {
+                lv_obj_remove_state(objects.remote_admin_role_dropdown, LV_STATE_DISABLED);
+                if (!wasReceived) {
+                    lv_dropdown_set_selected(objects.remote_admin_role_dropdown, remoteAdminRoleIndex);
+                }
+            } else {
+                lv_obj_add_state(objects.remote_admin_role_dropdown, LV_STATE_DISABLED);
             }
             if (remoteAdminSettingsReading && remoteAdminSettingsStep == RemoteAdminSettingsStep::Device) {
-                const uint32_t selectedRole = lv_dropdown_get_selected(objects.remote_admin_role_dropdown);
-                lv_dropdown_set_selected(objects.remote_admin_role_dropdown, role2val(device.role));
-                char roleName[32]{};
-                lv_dropdown_get_selected_str(objects.remote_admin_role_dropdown, roleName, sizeof(roleName));
-                lv_dropdown_set_selected(objects.remote_admin_role_dropdown, selectedRole);
+                char roleName[48]{};
+                if (remoteAdminRoleEditable) {
+                    const uint32_t selectedRole = lv_dropdown_get_selected(objects.remote_admin_role_dropdown);
+                    lv_dropdown_set_selected(objects.remote_admin_role_dropdown, remoteAdminRoleIndex);
+                    lv_dropdown_get_selected_str(objects.remote_admin_role_dropdown, roleName, sizeof(roleName));
+                    lv_dropdown_set_selected(objects.remote_admin_role_dropdown, selectedRole);
+                } else {
+                    lv_snprintf(roleName, sizeof(roleName), _("role #%u (not editable here)"),
+                                static_cast<unsigned>(device.role));
+                }
 
                 const char *rebroadcastMode = _("Unknown");
                 switch (device.rebroadcast_mode) {

@@ -615,6 +615,8 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     bool remoteAdminSaveConfirmArmed = false;
     bool remoteAdminHasOwner = false;
     bool remoteAdminHasDeviceConfig = false;
+    bool remoteAdminRoleEditable = false;
+    uint32_t remoteAdminRoleIndex = 0;
     bool remoteAdminHasLoRaConfig = false;
     bool remoteAdminSettingsReading = false;
     bool remoteAdminSettingsTimedOut = false;
