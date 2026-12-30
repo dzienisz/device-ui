@@ -61,6 +61,24 @@ TEST_CASE("remote admin session expires at its validity boundary and handles "
     CHECK(session.isValid(nodeId, rolloverNowMs));
 }
 
+TEST_CASE("remote admin session does not extend a repeated key's lifetime")
+{
+    constexpr uint32_t nodeId = 0xA;
+    RemoteAdminSession session;
+    session.update(nodeId, responseWithKey(10), 0);
+    session.update(nodeId, responseWithKey(10), 200000);
+
+    CHECK(session.isValid(nodeId, 279999));
+    CHECK_FALSE(session.isValid(nodeId, 280000));
+
+    RemoteAdminSession rotatedSession;
+    rotatedSession.update(nodeId, responseWithKey(10), 0);
+    rotatedSession.update(nodeId, responseWithKey(30), 200000);
+
+    CHECK(rotatedSession.isValid(nodeId, 479999));
+    CHECK_FALSE(rotatedSession.isValid(nodeId, 480000));
+}
+
 TEST_CASE("remote admin session ignores invalid passkeys and replaces keys "
           "with newer responses")
 {

@@ -19,7 +19,13 @@ void RemoteAdminSession::update(uint32_t nodeId, const meshtastic_AdminMessage &
     }
 
     const size_t existing = findNode(nodeId);
+    uint32_t storedMs = nowMs;
     if (existing < size_) {
+        const Entry &oldEntry = entries_[existing];
+        const bool sameKey = std::equal(oldEntry.passkey.begin(), oldEntry.passkey.end(), response.session_passkey.bytes);
+        if (sameKey && static_cast<uint32_t>(nowMs - oldEntry.storedMs) < kValidityMs) {
+            storedMs = oldEntry.storedMs;
+        }
         for (size_t i = existing + 1; i < size_; ++i) {
             entries_[i - 1] = entries_[i];
         }
@@ -33,7 +39,7 @@ void RemoteAdminSession::update(uint32_t nodeId, const meshtastic_AdminMessage &
 
     Entry &entry = entries_[size_++];
     entry.nodeId = nodeId;
-    entry.storedMs = nowMs;
+    entry.storedMs = storedMs;
     std::copy_n(response.session_passkey.bytes, entry.passkey.size(), entry.passkey.begin());
 }
 

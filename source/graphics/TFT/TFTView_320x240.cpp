@@ -4560,6 +4560,9 @@ void TFTView_320x240::ui_event_remote_admin(lv_event_t *e)
 
 void TFTView_320x240::ui_event_remote_admin_to(lv_event_t *e)
 {
+    if (THIS->remoteAdminSavePending) {
+        return;
+    }
     THIS->resetRemoteAdminState();
     THIS->chooseNodeRemoteAdmin = true;
     THIS->ui_set_active(objects.nodes_button, objects.nodes_panel, objects.top_nodes_panel);
@@ -4572,7 +4575,7 @@ void TFTView_320x240::updateRemoteAdminTarget(void)
         setNodeImage(currentNode, (MeshtasticView::eRole)record->user.role, record->unmessagable, objects.remote_admin_to_image);
         const char *label = nodeDisplayName(currentNode);
         lv_label_set_text(objects.remote_admin_to_button_label, label ? label : "");
-        if (currentNode != ownNode) {
+        if (currentNode != ownNode && !remoteAdminSavePending) {
             lv_obj_remove_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
         } else {
             lv_obj_add_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
@@ -4587,23 +4590,37 @@ void TFTView_320x240::updateRemoteAdminTarget(void)
 
 void TFTView_320x240::updateRemoteAdminControls(void)
 {
-    if (remoteAdminConnected && !remoteAdminSettingsReading) {
+    if (remoteAdminConnected && !remoteAdminSettingsReading && !remoteAdminSavePending) {
         lv_obj_remove_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
     } else {
         lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
     }
 
     if (remoteAdminConnected && remoteAdminHasDeviceConfig && remoteAdminHasLoRaConfig && !remoteAdminSettingsReading &&
-        !remoteAdminSettingsTimedOut) {
+        !remoteAdminSettingsTimedOut && !remoteAdminSavePending) {
         lv_obj_remove_state(objects.remote_admin_settings_button, LV_STATE_DISABLED);
     } else {
         lv_obj_add_state(objects.remote_admin_settings_button, LV_STATE_DISABLED);
     }
 
-    if (remoteAdminConnected && remoteAdminHasOwner && remoteAdminHasDeviceConfig && !remoteAdminSettingsReading) {
+    if (remoteAdminConnected && remoteAdminHasOwner && remoteAdminHasDeviceConfig && !remoteAdminSettingsReading &&
+        !remoteAdminSavePending) {
         lv_obj_remove_state(objects.remote_admin_save_button, LV_STATE_DISABLED);
     } else {
         lv_obj_add_state(objects.remote_admin_save_button, LV_STATE_DISABLED);
+    }
+
+    if (remoteAdminSavePending) {
+        lv_obj_add_state(objects.remote_admin_to_button, LV_STATE_DISABLED);
+        lv_obj_add_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
+    } else {
+        lv_obj_remove_state(objects.remote_admin_to_button, LV_STATE_DISABLED);
+        const NodeRecord *record = currentNode ? nodeRecord(currentNode) : nullptr;
+        if (record && currentNode != ownNode) {
+            lv_obj_remove_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
+        } else {
+            lv_obj_add_state(objects.remote_admin_connect_button, LV_STATE_DISABLED);
+        }
     }
 }
 
@@ -4708,6 +4725,7 @@ void TFTView_320x240::resetRemoteAdminState(void)
     remoteAdminConnected = false;
     remoteAdminRebootConfirmArmed = false;
     remoteAdminSaveConfirmArmed = false;
+    clearRemoteAdminSavePending();
     remoteAdminHasOwner = false;
     remoteAdminHasDeviceConfig = false;
     remoteAdminRoleEditable = false;
@@ -4736,8 +4754,23 @@ void TFTView_320x240::resetRemoteAdminState(void)
     lv_obj_add_state(objects.remote_admin_settings_button, LV_STATE_DISABLED);
 }
 
+void TFTView_320x240::clearRemoteAdminSavePending(void)
+{
+    remoteAdminSavePending = false;
+    remoteAdminSavePendingOwner = false;
+    remoteAdminSavePendingRole = false;
+    remoteAdminSaveExpectedAcks = 0;
+    remoteAdminSaveReceivedAcks = 0;
+    remoteAdminSaveStartedMs = 0;
+    remoteAdminPendingUser = meshtastic_User_init_zero;
+    remoteAdminPendingDeviceConfig = meshtastic_Config_DeviceConfig_init_zero;
+}
+
 void TFTView_320x240::ui_event_remote_admin_connect(lv_event_t *e)
 {
+    if (THIS->remoteAdminSavePending) {
+        return;
+    }
     const NodeRecord *record = currentNode ? THIS->nodeRecord(currentNode) : nullptr;
     if (!record || currentNode == THIS->ownNode) {
         THIS->updateRemoteAdminTarget();
@@ -4759,7 +4792,8 @@ void TFTView_320x240::ui_event_remote_admin_connect(lv_event_t *e)
 void TFTView_320x240::ui_event_remote_admin_settings(lv_event_t *e)
 {
     if (!THIS->remoteAdminConnected || !THIS->remoteAdminNode || !THIS->remoteAdminHasDeviceConfig ||
-        !THIS->remoteAdminHasLoRaConfig || THIS->remoteAdminSettingsReading || THIS->remoteAdminSettingsTimedOut) {
+        !THIS->remoteAdminHasLoRaConfig || THIS->remoteAdminSettingsReading || THIS->remoteAdminSettingsTimedOut ||
+        THIS->remoteAdminSavePending) {
         return;
     }
 
@@ -4775,7 +4809,7 @@ void TFTView_320x240::ui_event_remote_admin_settings(lv_event_t *e)
 void TFTView_320x240::ui_event_remote_admin_save(lv_event_t *e)
 {
     if (!THIS->remoteAdminNode || !THIS->remoteAdminHasOwner || !THIS->remoteAdminHasDeviceConfig ||
-        !THIS->remoteAdminConnected || THIS->remoteAdminSettingsReading) {
+        !THIS->remoteAdminConnected || THIS->remoteAdminSettingsReading || THIS->remoteAdminSavePending) {
         return;
     }
 
@@ -4833,42 +4867,41 @@ void TFTView_320x240::ui_event_remote_admin_save(lv_event_t *e)
         THIS->hideKeyboard(objects.remote_admin_panel);
     }
 
+    meshtastic_User pendingUser = THIS->remoteAdminUser;
+    meshtastic_Config_DeviceConfig pendingDevice = THIS->remoteAdminDeviceConfig;
     if (namesChanged) {
-        meshtastic_User updatedUser = THIS->remoteAdminUser;
-        std::snprintf(updatedUser.long_name, sizeof(updatedUser.long_name), "%s", longName);
-        std::snprintf(updatedUser.short_name, sizeof(updatedUser.short_name), "%s", shortName);
-        if (!THIS->controller->sendConfig(updatedUser, THIS->remoteAdminNode)) {
+        std::snprintf(pendingUser.long_name, sizeof(pendingUser.long_name), "%s", longName);
+        std::snprintf(pendingUser.short_name, sizeof(pendingUser.short_name), "%s", shortName);
+        if (!THIS->controller->sendConfig(pendingUser, THIS->remoteAdminNode)) {
             lv_label_set_text(objects.remote_admin_status_label, _("Could not save remote owner name"));
             return;
         }
-        THIS->remoteAdminUser = updatedUser;
-        lv_snprintf(THIS->remoteAdminOwnerInfo, sizeof(THIS->remoteAdminOwnerInfo), _("Owner: %s (%s)"),
-                    THIS->remoteAdminUser.long_name, THIS->remoteAdminUser.short_name);
-        THIS->updateRemoteAdminInfo();
     }
 
     if (roleChanged) {
-        meshtastic_Config_DeviceConfig updatedDevice = THIS->remoteAdminDeviceConfig;
-        updatedDevice.role = role;
-        meshtastic_Config_DeviceConfig deviceToSend = updatedDevice;
+        pendingDevice.role = role;
+        meshtastic_Config_DeviceConfig deviceToSend = pendingDevice;
         if (!THIS->controller->sendConfig(std::move(deviceToSend), THIS->remoteAdminNode)) {
             lv_label_set_text(objects.remote_admin_status_label, _("Could not save remote role"));
             return;
         }
-        THIS->remoteAdminDeviceConfig = updatedDevice;
-        THIS->remoteAdminConnected = false;
-        THIS->remoteAdminNode = 0;
-        THIS->updateRemoteAdminControls();
-        lv_label_set_text(objects.remote_admin_status_label, _("Saved, node rebooting"));
-        return;
     }
 
-    lv_label_set_text(objects.remote_admin_status_label, _("Saved"));
+    THIS->remoteAdminSavePending = true;
+    THIS->remoteAdminSavePendingOwner = namesChanged;
+    THIS->remoteAdminSavePendingRole = roleChanged;
+    THIS->remoteAdminSaveExpectedAcks = static_cast<uint8_t>((namesChanged ? 1 : 0) + (roleChanged ? 1 : 0));
+    THIS->remoteAdminSaveReceivedAcks = 0;
+    THIS->remoteAdminSaveStartedMs = static_cast<uint32_t>(millis());
+    THIS->remoteAdminPendingUser = pendingUser;
+    THIS->remoteAdminPendingDeviceConfig = pendingDevice;
+    THIS->updateRemoteAdminControls();
+    lv_label_set_text(objects.remote_admin_status_label, _("Saving..."));
 }
 
 void TFTView_320x240::ui_event_remote_admin_reboot(lv_event_t *e)
 {
-    if (!THIS->remoteAdminConnected || !THIS->remoteAdminNode) {
+    if (!THIS->remoteAdminConnected || !THIS->remoteAdminNode || THIS->remoteAdminSavePending) {
         return;
     }
 
@@ -7209,41 +7242,73 @@ void TFTView_320x240::onTracerouteCallback(const ResponseHandler::Request &req, 
 void TFTView_320x240::handleResponse(uint32_t from, const uint32_t id, const meshtastic_Routing &routing,
                                      const meshtastic_MeshPacket &p)
 {
-    if (remoteAdminNode && from == remoteAdminNode && routing.which_variant == meshtastic_Routing_error_reason_tag &&
-        routing.error_reason != meshtastic_Routing_Error_NONE) {
-        if (routing.error_reason == meshtastic_Routing_Error_ADMIN_PUBLIC_KEY_UNAUTHORIZED ||
-            routing.error_reason == meshtastic_Routing_Error_NOT_AUTHORIZED ||
-            routing.error_reason == meshtastic_Routing_Error_PKI_UNKNOWN_PUBKEY ||
-            routing.error_reason == meshtastic_Routing_Error_PKI_FAILED ||
-            routing.error_reason == meshtastic_Routing_Error_NO_CHANNEL) {
-            remoteAdminConnecting = false;
-            remoteAdminConnected = false;
-            remoteAdminRebootConfirmArmed = false;
-            lv_label_set_text(objects.remote_admin_status_label,
-                              _("Not authorized: add this device's public key to the remote node's admin keys"));
-            lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
-            lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
-        } else if (routing.error_reason == meshtastic_Routing_Error_ADMIN_BAD_SESSION_KEY) {
-            remoteAdminConnecting = false;
-            remoteAdminConnected = false;
-            remoteAdminRebootConfirmArmed = false;
-            lv_label_set_text(objects.remote_admin_status_label, _("Session expired, press Connect again"));
-            lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
-            lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
-        } else {
-            remoteAdminConnecting = false;
-            remoteAdminConnected = false;
-            remoteAdminRebootConfirmArmed = false;
-            lv_label_set_text(objects.remote_admin_status_label, _("Remote request failed"));
-            lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
-            lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+    if (remoteAdminNode && from == remoteAdminNode && routing.which_variant == meshtastic_Routing_error_reason_tag) {
+        if (remoteAdminSavePending) {
+            if (routing.error_reason == meshtastic_Routing_Error_NONE) {
+                ++remoteAdminSaveReceivedAcks;
+                if (remoteAdminSaveReceivedAcks >= remoteAdminSaveExpectedAcks) {
+                    const bool roleChanged = remoteAdminSavePendingRole;
+                    if (remoteAdminSavePendingOwner) {
+                        remoteAdminUser = remoteAdminPendingUser;
+                        lv_snprintf(remoteAdminOwnerInfo, sizeof(remoteAdminOwnerInfo), _("Owner: %s (%s)"),
+                                    remoteAdminUser.long_name, remoteAdminUser.short_name);
+                        updateRemoteAdminInfo();
+                    }
+                    if (remoteAdminSavePendingRole) {
+                        remoteAdminDeviceConfig = remoteAdminPendingDeviceConfig;
+                    }
+                    clearRemoteAdminSavePending();
+                    remoteAdminSaveConfirmArmed = false;
+                    lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+                    if (roleChanged) {
+                        remoteAdminConnecting = false;
+                        remoteAdminConnected = false;
+                        lv_label_set_text(objects.remote_admin_status_label, _("Saved, node rebooting"));
+                    } else {
+                        lv_label_set_text(objects.remote_admin_status_label, _("Saved"));
+                    }
+                    updateRemoteAdminControls();
+                }
+            } else {
+                clearRemoteAdminSavePending();
+            }
         }
-        remoteAdminSettingsReading = false;
-        remoteAdminSettingsTimedOut = true;
-        remoteAdminSettingsStep = RemoteAdminSettingsStep::None;
-        remoteAdminSaveConfirmArmed = false;
-        lv_label_set_text(objects.remote_admin_save_label, _("Save"));
-        updateRemoteAdminControls();
+
+        if (routing.error_reason != meshtastic_Routing_Error_NONE) {
+            if (routing.error_reason == meshtastic_Routing_Error_ADMIN_PUBLIC_KEY_UNAUTHORIZED ||
+                routing.error_reason == meshtastic_Routing_Error_NOT_AUTHORIZED ||
+                routing.error_reason == meshtastic_Routing_Error_PKI_UNKNOWN_PUBKEY ||
+                routing.error_reason == meshtastic_Routing_Error_PKI_FAILED ||
+                routing.error_reason == meshtastic_Routing_Error_NO_CHANNEL) {
+                remoteAdminConnecting = false;
+                remoteAdminConnected = false;
+                remoteAdminRebootConfirmArmed = false;
+                lv_label_set_text(objects.remote_admin_status_label,
+                                  _("Not authorized: add this device's public key to the remote node's admin keys"));
+                lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+                lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+            } else if (routing.error_reason == meshtastic_Routing_Error_ADMIN_BAD_SESSION_KEY) {
+                remoteAdminConnecting = false;
+                remoteAdminConnected = false;
+                remoteAdminRebootConfirmArmed = false;
+                lv_label_set_text(objects.remote_admin_status_label, _("Session expired, press Connect again"));
+                lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+                lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+            } else {
+                remoteAdminConnecting = false;
+                remoteAdminConnected = false;
+                remoteAdminRebootConfirmArmed = false;
+                lv_label_set_text(objects.remote_admin_status_label, _("Remote request failed"));
+                lv_label_set_text(objects.remote_admin_reboot_label, _("Reboot"));
+                lv_obj_add_state(objects.remote_admin_reboot_button, LV_STATE_DISABLED);
+            }
+            remoteAdminSettingsReading = false;
+            remoteAdminSettingsTimedOut = true;
+            remoteAdminSettingsStep = RemoteAdminSettingsStep::None;
+            remoteAdminSaveConfirmArmed = false;
+            lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+            updateRemoteAdminControls();
+        }
     }
 
     ResponseHandler::Request req{};
@@ -9832,6 +9897,13 @@ void TFTView_320x240::task_handler(void)
             if (remoteAdminSaveConfirmArmed && static_cast<uint32_t>(nowMs - remoteAdminSaveArmedMs) >= 10 * 1000) {
                 remoteAdminSaveConfirmArmed = false;
                 lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+            }
+            if (remoteAdminSavePending && static_cast<uint32_t>(nowMs - remoteAdminSaveStartedMs) >= 60 * 1000) {
+                clearRemoteAdminSavePending();
+                remoteAdminSaveConfirmArmed = false;
+                lv_label_set_text(objects.remote_admin_save_label, _("Save"));
+                lv_label_set_text(objects.remote_admin_status_label, _("No confirmation from node"));
+                updateRemoteAdminControls();
             }
             if (remoteAdminSettingsReading && static_cast<uint32_t>(nowMs - remoteAdminSettingsStartedMs) >= 30 * 1000) {
                 remoteAdminSettingsReading = false;

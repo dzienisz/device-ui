@@ -348,6 +348,7 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     void updateRemoteAdminTarget(void);
     void updateRemoteAdminInfo(void);
     void resetRemoteAdminState(void);
+    void clearRemoteAdminSavePending(void);
     void updateRemoteAdminControls(void);
     void requestRemoteAdminSettingsStep(void);
     void advanceRemoteAdminSettingsStep(void);
@@ -613,6 +614,12 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     bool remoteAdminConnected = false;
     bool remoteAdminRebootConfirmArmed = false;
     bool remoteAdminSaveConfirmArmed = false;
+    bool remoteAdminSavePending = false;
+    bool remoteAdminSavePendingOwner = false;
+    bool remoteAdminSavePendingRole = false;
+    uint8_t remoteAdminSaveExpectedAcks = 0;
+    uint8_t remoteAdminSaveReceivedAcks = 0;
+    uint32_t remoteAdminSaveStartedMs = 0;
     bool remoteAdminHasOwner = false;
     bool remoteAdminHasDeviceConfig = false;
     bool remoteAdminRoleEditable = false;
@@ -625,6 +632,8 @@ class TFTView_320x240 : public MeshtasticView, private NodeListActionSink
     uint32_t remoteAdminSettingsStartedMs = 0;
     meshtastic_User remoteAdminUser{};
     meshtastic_Config_DeviceConfig remoteAdminDeviceConfig{};
+    meshtastic_User remoteAdminPendingUser{};
+    meshtastic_Config_DeviceConfig remoteAdminPendingDeviceConfig{};
     char remoteAdminOwnerInfo[96]{};
     char remoteAdminDeviceInfo[112]{};
     char remoteAdminLoRaInfo[128]{};
